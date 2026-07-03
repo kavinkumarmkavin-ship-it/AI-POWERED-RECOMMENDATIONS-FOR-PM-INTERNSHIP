@@ -1,0 +1,2786 @@
+bash
+
+cat > /mnt/user-data/outputs/index.html << 'HTMLEOF'
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PM Internship Scheme – AI Recommendation Engine</title>
+<style>
+/* ===== CSS VARIABLES ===== */
+:root {
+  --primary: #1a56db;
+  --primary-dark: #1046a8;
+  --primary-light: #3b82f6;
+  --accent: #f59e0b;
+  --accent-dark: #d97706;
+  --success: #10b981;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --info: #06b6d4;
+  --bg: #f0f4ff;
+  --bg2: #e8eeff;
+  --card: rgba(255,255,255,0.92);
+  --border: #d1dafe;
+  --text: #1e293b;
+  --text-muted: #64748b;
+  --shadow: 0 4px 24px rgba(26,86,219,0.10);
+  --radius: 14px;
+  --radius-sm: 8px;
+  --transition: 0.22s cubic-bezier(.4,0,.2,1);
+  --nav-h: 64px;
+  --glass: rgba(255,255,255,0.72);
+  --glass-border: rgba(255,255,255,0.5);
+}
+body.dark {
+  --primary: #3b82f6;
+  --primary-dark: #2563eb;
+  --primary-light: #60a5fa;
+  --accent: #fbbf24;
+  --bg: #0f172a;
+  --bg2: #1e293b;
+  --card: rgba(30,41,59,0.95);
+  --border: #334155;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --glass: rgba(30,41,59,0.82);
+  --glass-border: rgba(255,255,255,0.1);
+}
+
+/* ===== RESET & BASE ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background var(--transition),color var(--transition)}
+a{color:inherit;text-decoration:none}
+img{max-width:100%}
+input,select,textarea{font-family:inherit}
+button{cursor:pointer;font-family:inherit}
+ul{list-style:none}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--primary);border-radius:3px}
+
+/* ===== UTILITY ===== */
+.hidden{display:none!important}
+.flex{display:flex}
+.flex-col{flex-direction:column}
+.items-center{align-items:center}
+.justify-between{justify-content:space-between}
+.gap-1{gap:8px}
+.gap-2{gap:16px}
+.gap-3{gap:24px}
+.w-full{width:100%}
+.text-center{text-align:center}
+.text-sm{font-size:0.85rem}
+.text-muted{color:var(--text-muted)}
+.bold{font-weight:700}
+.mt-1{margin-top:8px}
+.mt-2{margin-top:16px}
+.mt-3{margin-top:24px}
+.mb-1{margin-bottom:8px}
+.mb-2{margin-bottom:16px}
+.p-1{padding:8px}
+.p-2{padding:16px}
+.rounded{border-radius:var(--radius-sm)}
+.rounded-lg{border-radius:var(--radius)}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:900px){.grid-4{grid-template-columns:repeat(2,1fr)}.grid-3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}}
+
+/* ===== CARD ===== */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;transition:box-shadow var(--transition),transform var(--transition)}
+.card:hover{box-shadow:0 8px 32px rgba(26,86,219,0.15);transform:translateY(-2px)}
+.card-sm{padding:16px}
+
+/* ===== BUTTONS ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 22px;border-radius:var(--radius-sm);font-size:0.95rem;font-weight:600;border:none;transition:all var(--transition);white-space:nowrap}
+.btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;box-shadow:0 2px 12px rgba(26,86,219,0.25)}
+.btn-primary:hover{background:linear-gradient(135deg,var(--primary-dark),var(--primary));box-shadow:0 4px 18px rgba(26,86,219,0.35);transform:translateY(-1px)}
+.btn-accent{background:linear-gradient(135deg,var(--accent),#fcd34d);color:#1e293b}
+.btn-accent:hover{background:linear-gradient(135deg,var(--accent-dark),var(--accent));transform:translateY(-1px)}
+.btn-outline{background:transparent;border:2px solid var(--primary);color:var(--primary)}
+.btn-outline:hover{background:var(--primary);color:#fff}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-success{background:var(--success);color:#fff}
+.btn-sm{padding:6px 14px;font-size:0.82rem}
+.btn-lg{padding:14px 32px;font-size:1.05rem;border-radius:var(--radius)}
+.btn-icon{padding:8px;border-radius:50%;background:var(--bg2);border:1px solid var(--border);width:38px;height:38px}
+
+/* ===== BADGE ===== */
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:0.75rem;font-weight:600}
+.badge-primary{background:rgba(26,86,219,0.12);color:var(--primary)}
+.badge-success{background:rgba(16,185,129,0.12);color:var(--success)}
+.badge-warning{background:rgba(245,158,11,0.12);color:var(--accent-dark)}
+.badge-danger{background:rgba(239,68,68,0.12);color:var(--danger)}
+.badge-info{background:rgba(6,182,212,0.12);color:var(--info)}
+
+/* ===== FORM ===== */
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-size:0.88rem;font-weight:600;margin-bottom:6px;color:var(--text)}
+.form-control{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);font-size:0.95rem;transition:border var(--transition),box-shadow var(--transition)}
+.form-control:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(26,86,219,0.12)}
+.form-control.error{border-color:var(--danger)}
+.form-error{color:var(--danger);font-size:0.8rem;margin-top:4px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:600px){.form-row{grid-template-columns:1fr}}
+select.form-control option{background:var(--bg2)}
+
+/* ===== NAVBAR ===== */
+#navbar{position:fixed;top:0;left:0;width:100%;height:var(--nav-h);background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--glass-border);z-index:1000;display:flex;align-items:center;padding:0 24px;gap:16px;box-shadow:0 2px 16px rgba(26,86,219,0.08)}
+.nav-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.1rem;color:var(--primary)}
+.nav-brand .logo-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--primary),var(--primary-light));border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.2rem;flex-shrink:0}
+.nav-links{display:flex;align-items:center;gap:4px;flex:1;padding:0 16px}
+.nav-links a{padding:6px 12px;border-radius:var(--radius-sm);font-size:0.9rem;font-weight:500;color:var(--text);transition:all var(--transition)}
+.nav-links a:hover,.nav-links a.active{background:rgba(26,86,219,0.1);color:var(--primary)}
+.nav-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.nav-user{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:var(--radius-sm);cursor:pointer;transition:background var(--transition)}
+.nav-user:hover{background:var(--bg2)}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.9rem}
+#hamburger{display:none;flex-direction:column;gap:5px;padding:8px;cursor:pointer;border:none;background:transparent}
+#hamburger span{display:block;width:22px;height:2px;background:var(--text);border-radius:2px;transition:all var(--transition)}
+@media(max-width:900px){.nav-links{display:none}.nav-links.open{display:flex;flex-direction:column;position:absolute;top:var(--nav-h);left:0;width:100%;background:var(--card);border-bottom:1px solid var(--border);padding:12px;gap:4px;box-shadow:var(--shadow)}#hamburger{display:flex}}
+
+/* ===== DARK TOGGLE ===== */
+#darkToggle{background:var(--bg2);border:1px solid var(--border);border-radius:20px;width:50px;height:26px;position:relative;cursor:pointer;transition:background var(--transition)}
+#darkToggle::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--primary);transition:left var(--transition)}
+body.dark #darkToggle::after{left:27px}
+
+/* ===== NOTIFICATION BELL ===== */
+.notif-btn{position:relative}
+.notif-badge{position:absolute;top:-4px;right:-4px;width:18px;height:18px;border-radius:50%;background:var(--danger);color:#fff;font-size:0.65rem;display:flex;align-items:center;justify-content:center;font-weight:700}
+
+/* ===== SECTIONS / PAGES ===== */
+.page{display:none;padding-top:var(--nav-h)}
+.page.active{display:block}
+.section{padding:60px 0}
+.container{max-width:1200px;margin:0 auto;padding:0 24px}
+
+/* ===== HERO ===== */
+#hero{min-height:calc(100vh - var(--nav-h));display:flex;align-items:center;background:linear-gradient(135deg,#0f172a 0%,#1a3a7a 50%,#1a56db 100%);position:relative;overflow:hidden}
+.hero-bg-circles{position:absolute;inset:0;pointer-events:none}
+.hero-bg-circles span{position:absolute;border-radius:50%;opacity:0.07;background:#fff;animation:floatCircle 8s ease-in-out infinite}
+.hero-bg-circles span:nth-child(1){width:400px;height:400px;top:-100px;right:-100px;animation-delay:0s}
+.hero-bg-circles span:nth-child(2){width:250px;height:250px;bottom:50px;left:-80px;animation-delay:2s}
+.hero-bg-circles span:nth-child(3){width:180px;height:180px;top:40%;right:20%;animation-delay:4s}
+@keyframes floatCircle{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-20px) scale(1.05)}}
+.hero-content{position:relative;z-index:1;text-align:center;max-width:800px;margin:0 auto;padding:40px 24px}
+.hero-tag{display:inline-block;background:rgba(255,255,255,0.15);color:#fff;padding:6px 16px;border-radius:20px;font-size:0.82rem;font-weight:600;margin-bottom:20px;border:1px solid rgba(255,255,255,0.25);backdrop-filter:blur(8px)}
+.hero-title{font-size:clamp(2rem,5vw,3.4rem);font-weight:900;color:#fff;line-height:1.15;margin-bottom:16px;letter-spacing:-1px}
+.hero-title span{color:var(--accent)}
+.hero-sub{color:rgba(255,255,255,0.78);font-size:1.05rem;margin-bottom:36px;line-height:1.7}
+.hero-cta{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.hero-stats{display:flex;gap:32px;justify-content:center;margin-top:48px;flex-wrap:wrap}
+.hero-stat{text-align:center;color:#fff}
+.hero-stat .num{font-size:2rem;font-weight:900;color:var(--accent)}
+.hero-stat .lbl{font-size:0.82rem;opacity:0.8}
+
+/* ===== FEATURES STRIP ===== */
+.features-strip{background:var(--card);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:32px 0}
+.features-strip-grid{display:flex;gap:0;flex-wrap:wrap;justify-content:center}
+.feat-item{display:flex;align-items:center;gap:12px;padding:16px 32px;border-right:1px solid var(--border);flex:1;min-width:200px}
+.feat-item:last-child{border-right:none}
+.feat-icon{width:44px;height:44px;border-radius:12px;background:rgba(26,86,219,0.1);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
+.feat-item h4{font-size:0.92rem;font-weight:700}
+.feat-item p{font-size:0.78rem;color:var(--text-muted)}
+
+/* ===== SECTION HEADER ===== */
+.section-header{text-align:center;margin-bottom:40px}
+.section-header .eyebrow{color:var(--primary);font-size:0.82rem;font-weight:700;text-transform:uppercase;letter-spacing:2px;margin-bottom:8px}
+.section-header h2{font-size:clamp(1.6rem,3vw,2.2rem);font-weight:900;margin-bottom:12px}
+.section-header p{color:var(--text-muted);max-width:600px;margin:0 auto;line-height:1.7}
+
+/* ===== INTERNSHIP CARDS ===== */
+.internship-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;transition:all var(--transition);cursor:pointer;position:relative;overflow:hidden}
+.internship-card::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;background:linear-gradient(180deg,var(--primary),var(--primary-light))}
+.internship-card:hover{box-shadow:0 8px 32px rgba(26,86,219,0.18);transform:translateY(-3px)}
+.intern-card-top{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}
+.company-logo{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--primary-light));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:1rem;flex-shrink:0}
+.intern-title{font-weight:700;font-size:1rem;margin-bottom:2px}
+.intern-company{font-size:0.85rem;color:var(--text-muted)}
+.intern-meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.intern-meta-item{display:flex;align-items:center;gap:4px;font-size:0.8rem;color:var(--text-muted)}
+.intern-skills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.skill-chip{background:rgba(26,86,219,0.08);color:var(--primary);padding:3px 10px;border-radius:20px;font-size:0.75rem;font-weight:600}
+.match-bar{margin-top:8px}
+.match-label{display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:4px;font-weight:600}
+.progress{height:6px;border-radius:3px;background:var(--bg2);overflow:hidden}
+.progress-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--primary),var(--primary-light));transition:width 0.8s ease}
+.intern-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.save-btn.saved{background:var(--accent)!important;color:#1e293b!important}
+
+/* ===== TABS ===== */
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--border);margin-bottom:24px;overflow-x:auto;padding-bottom:0}
+.tab{padding:10px 20px;border-radius:var(--radius-sm) var(--radius-sm) 0 0;font-weight:600;font-size:0.9rem;color:var(--text-muted);cursor:pointer;border:none;background:transparent;transition:all var(--transition);white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-2px}
+.tab.active{color:var(--primary);border-bottom-color:var(--primary);background:rgba(26,86,219,0.06)}
+.tab:hover:not(.active){color:var(--text);background:var(--bg2)}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* ===== MODAL ===== */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity var(--transition)}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--card);border-radius:var(--radius);max-width:700px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.3);transform:scale(0.95);transition:transform var(--transition)}
+.modal-overlay.open .modal{transform:scale(1)}
+.modal-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--card);z-index:1}
+.modal-body{padding:24px}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:12px;justify-content:flex-end}
+.modal-close{background:none;border:none;font-size:1.4rem;color:var(--text-muted);cursor:pointer;line-height:1;padding:4px 8px;border-radius:var(--radius-sm);transition:background var(--transition)}
+.modal-close:hover{background:var(--bg2)}
+
+/* ===== DASHBOARD ===== */
+.dash-stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;display:flex;align-items:center;gap:16px}
+.dash-stat-icon{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex-shrink:0}
+.dash-stat-val{font-size:1.8rem;font-weight:900;line-height:1}
+.dash-stat-lbl{font-size:0.82rem;color:var(--text-muted);margin-top:2px}
+.dash-stat-trend{font-size:0.78rem;color:var(--success);font-weight:600}
+
+/* ===== SIDEBAR LAYOUT ===== */
+.dash-layout{display:grid;grid-template-columns:260px 1fr;gap:24px;align-items:start}
+@media(max-width:900px){.dash-layout{grid-template-columns:1fr}}
+.sidebar{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;position:sticky;top:calc(var(--nav-h) + 16px)}
+.sidebar-nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius-sm);font-size:0.9rem;font-weight:500;color:var(--text-muted);transition:all var(--transition);margin-bottom:2px}
+.sidebar-nav a:hover,.sidebar-nav a.active{background:rgba(26,86,219,0.1);color:var(--primary)}
+.sidebar-user{text-align:center;padding:16px 0;border-bottom:1px solid var(--border);margin-bottom:12px}
+.sidebar-avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:800;margin:0 auto 8px}
+.sidebar-name{font-weight:700;font-size:1rem}
+.sidebar-email{font-size:0.78rem;color:var(--text-muted)}
+
+/* ===== SEARCH / FILTER ===== */
+.search-bar{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.search-input-wrap{position:relative;flex:1;min-width:200px}
+.search-input-wrap .icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:1rem}
+.search-input-wrap input{width:100%;padding:10px 14px 10px 38px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);font-size:0.95rem}
+.search-input-wrap input:focus{outline:none;border-color:var(--primary)}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filter-chip{padding:6px 14px;border-radius:20px;border:1.5px solid var(--border);font-size:0.82rem;font-weight:600;cursor:pointer;background:var(--card);color:var(--text-muted);transition:all var(--transition)}
+.filter-chip:hover,.filter-chip.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+/* ===== TOAST ===== */
+#toast-container{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:10px}
+.toast{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 20px;box-shadow:var(--shadow);display:flex;align-items:center;gap:10px;font-size:0.9rem;font-weight:500;min-width:260px;animation:slideIn 0.3s ease;border-left:4px solid var(--primary)}
+.toast.success{border-left-color:var(--success)}
+.toast.error{border-left-color:var(--danger)}
+.toast.warning{border-left-color:var(--warning)}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes slideOut{from{transform:translateX(0);opacity:1}to{transform:translateX(100%);opacity:0}}
+
+/* ===== RESUME BUILDER ===== */
+.resume-preview{background:#fff;color:#1e293b;padding:32px;border-radius:var(--radius);min-height:600px;font-family:'Times New Roman',serif;line-height:1.5;box-shadow:0 4px 24px rgba(0,0,0,0.1)}
+.resume-preview h1{font-size:1.6rem;text-align:center;margin-bottom:4px}
+.resume-preview .contact-info{text-align:center;font-size:0.85rem;color:#555;margin-bottom:16px}
+.resume-preview h3{font-size:1rem;font-weight:700;border-bottom:2px solid #1a56db;padding-bottom:4px;margin:16px 0 8px;text-transform:uppercase;letter-spacing:1px}
+.resume-preview p,.resume-preview li{font-size:0.88rem;color:#333}
+.resume-preview ul{padding-left:20px;list-style:disc}
+.resume-score{background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;border-radius:var(--radius);padding:24px;margin-top:20px;text-align:center}
+.resume-score .score-num{font-size:3rem;font-weight:900}
+.score-ring{width:100px;height:100px;margin:0 auto;position:relative}
+canvas.score-canvas{position:absolute;inset:0}
+.score-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:900;color:var(--primary)}
+
+/* ===== CHART CANVAS ===== */
+.chart-wrap{position:relative;height:220px}
+canvas.chart{width:100%!important;height:100%!important}
+
+/* ===== PROGRESS BARS ANIMATED ===== */
+.skill-progress{margin-bottom:14px}
+.skill-progress-top{display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:5px;font-weight:600}
+.progress-track{height:8px;border-radius:4px;background:var(--bg2);overflow:hidden}
+.progress-track-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--primary),var(--primary-light));width:0;transition:width 1s ease}
+
+/* ===== NOTIFICATION DROPDOWN ===== */
+.notif-dropdown{position:absolute;top:calc(var(--nav-h) + 4px);right:16px;width:340px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);z-index:1500;display:none}
+.notif-dropdown.open{display:block}
+.notif-header{padding:12px 16px;border-bottom:1px solid var(--border);font-weight:700}
+.notif-item{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;gap:10px;cursor:pointer;transition:background var(--transition)}
+.notif-item:hover{background:var(--bg2)}
+.notif-item.unread{background:rgba(26,86,219,0.06)}
+.notif-dot{width:8px;height:8px;border-radius:50%;background:var(--primary);flex-shrink:0;margin-top:6px}
+
+/* ===== ABOUT / FAQ ===== */
+.faq-item{border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;margin-bottom:10px}
+.faq-q{padding:14px 16px;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center;background:var(--card);transition:background var(--transition)}
+.faq-q:hover{background:var(--bg2)}
+.faq-q .arrow{transition:transform var(--transition)}
+.faq-item.open .faq-q .arrow{transform:rotate(180deg)}
+.faq-a{padding:0 16px;max-height:0;overflow:hidden;transition:max-height 0.3s ease,padding 0.3s ease;font-size:0.9rem;color:var(--text-muted);line-height:1.7}
+.faq-item.open .faq-a{max-height:200px;padding:12px 16px}
+
+/* ===== COMPANY CARDS ===== */
+.company-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;text-align:center;transition:all var(--transition);cursor:pointer}
+.company-card:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
+.company-logo-big{width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,var(--primary),var(--primary-light));display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.6rem;font-weight:900;margin:0 auto 12px}
+
+/* ===== APPLICATION TRACKER ===== */
+.tracker-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;position:relative;overflow:hidden}
+.tracker-status{position:absolute;top:16px;right:16px}
+.timeline{position:relative;padding-left:20px}
+.timeline::before{content:'';position:absolute;left:6px;top:0;bottom:0;width:2px;background:var(--border)}
+.timeline-item{position:relative;margin-bottom:16px;padding-left:16px}
+.timeline-item::before{content:'';position:absolute;left:-14px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--primary);border:2px solid var(--card)}
+.timeline-item.done::before{background:var(--success)}
+.timeline-item.pending::before{background:var(--border)}
+
+/* ===== COURSES ===== */
+.course-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;display:flex;gap:16px;transition:all var(--transition)}
+.course-card:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
+.course-thumb{width:80px;height:60px;border-radius:var(--radius-sm);background:linear-gradient(135deg,var(--primary),var(--primary-light));display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.6rem;flex-shrink:0}
+.course-info h4{font-weight:700;font-size:0.95rem;margin-bottom:4px}
+.course-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+
+/* ===== SKILL GAP ===== */
+.skill-gap-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:700px){.skill-gap-grid{grid-template-columns:1fr}}
+.skill-gap-list{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.skill-tag{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;font-size:0.8rem;font-weight:600;margin:4px}
+.skill-tag.have{background:rgba(16,185,129,0.12);color:var(--success)}
+.skill-tag.missing{background:rgba(239,68,68,0.12);color:var(--danger)}
+
+/* ===== FOOTER ===== */
+footer{background:#0f172a;color:rgba(255,255,255,0.8);padding:60px 0 24px}
+.footer-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;margin-bottom:40px}
+@media(max-width:900px){.footer-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.footer-grid{grid-template-columns:1fr}}
+.footer-brand p{font-size:0.85rem;color:rgba(255,255,255,0.6);margin-top:10px;line-height:1.7}
+footer h4{font-size:0.9rem;font-weight:700;color:#fff;margin-bottom:16px}
+footer ul li{margin-bottom:8px}
+footer ul li a{font-size:0.85rem;color:rgba(255,255,255,0.6);transition:color var(--transition)}
+footer ul li a:hover{color:#fff}
+.footer-bottom{border-top:1px solid rgba(255,255,255,0.1);padding-top:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:gap;gap:12px;font-size:0.82rem;color:rgba(255,255,255,0.5)}
+.social-links{display:flex;gap:10px}
+.social-links a{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;transition:background var(--transition)}
+.social-links a:hover{background:var(--primary)}
+
+/* ===== LOADER ===== */
+.skeleton{background:linear-gradient(90deg,var(--bg2) 25%,var(--border) 50%,var(--bg2) 75%);background-size:200%;animation:shimmer 1.4s infinite;border-radius:var(--radius-sm);height:16px}
+@keyframes shimmer{from{background-position:200%}to{background-position:-200%}}
+
+/* ===== CATEGORY GRID ===== */
+.category-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;text-align:center;cursor:pointer;transition:all var(--transition)}
+.category-card:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+.category-card:hover .cat-icon{background:rgba(255,255,255,0.2)}
+.category-card:hover p{color:rgba(255,255,255,0.8)}
+.cat-icon{width:52px;height:52px;border-radius:14px;background:rgba(26,86,219,0.1);display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin:0 auto 12px;transition:background var(--transition)}
+.category-card h4{font-size:0.9rem;font-weight:700;margin-bottom:4px}
+.category-card p{font-size:0.78rem;color:var(--text-muted);transition:color var(--transition)}
+
+/* ===== ALERT ===== */
+.alert{padding:12px 16px;border-radius:var(--radius-sm);margin-bottom:16px;font-size:0.9rem;border-left:4px solid;display:flex;align-items:flex-start;gap:10px}
+.alert-info{background:rgba(6,182,212,0.1);border-color:var(--info);color:var(--info)}
+.alert-success{background:rgba(16,185,129,0.1);border-color:var(--success);color:var(--success)}
+.alert-warning{background:rgba(245,158,11,0.1);border-color:var(--warning);color:var(--accent-dark)}
+.alert-danger{background:rgba(239,68,68,0.1);border-color:var(--danger);color:var(--danger)}
+
+/* ===== GLASSMORPHISM SECTION ===== */
+.glass-card{background:var(--glass);border:1px solid var(--glass-border);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:var(--radius);padding:24px}
+
+/* ===== ANIMATE ON SCROLL ===== */
+.anim{opacity:0;transform:translateY(24px);transition:opacity 0.5s ease,transform 0.5s ease}
+.anim.visible{opacity:1;transform:none}
+
+/* ===== PAGINATION ===== */
+.pagination{display:flex;gap:8px;justify-content:center;margin-top:24px;flex-wrap:wrap}
+.page-btn{width:38px;height:38px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--card);color:var(--text);font-weight:600;font-size:0.88rem;cursor:pointer;transition:all var(--transition)}
+.page-btn.active,.page-btn:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+</style>
+</head>
+<body>
+
+<!-- ===== TOAST CONTAINER ===== -->
+<div id="toast-container"></div>
+
+<!-- ===== NOTIFICATION DROPDOWN ===== -->
+<div class="notif-dropdown" id="notifDropdown">
+  <div class="notif-header flex justify-between items-center">
+    <span>Notifications</span>
+    <button class="btn btn-sm" onclick="markAllRead()" style="padding:4px 10px;font-size:0.75rem">Mark all read</button>
+  </div>
+  <div id="notifList"></div>
+</div>
+
+<!-- ===== NAVBAR ===== -->
+<nav id="navbar">
+  <div class="nav-brand" onclick="showPage('home')">
+    <div class="logo-icon">🏛️</div>
+    <span>PM Internship <span style="color:var(--accent)">AI</span></span>
+  </div>
+  <div class="nav-links" id="navLinks">
+    <a href="#" onclick="showPage('home');return false">Home</a>
+    <a href="#" onclick="showPage('internships');return false">Internships</a>
+    <a href="#" onclick="showPage('categories');return false">Categories</a>
+    <a href="#" onclick="showPage('companies');return false">Companies</a>
+    <a href="#" onclick="showPage('about');return false">About</a>
+    <a href="#" onclick="showPage('contact');return false">Contact</a>
+  </div>
+  <div class="nav-actions">
+    <button id="darkToggle" onclick="toggleDark()" title="Toggle Dark Mode"></button>
+    <div class="notif-btn" id="notifBtn" style="display:none">
+      <button class="btn btn-icon" onclick="toggleNotif()" title="Notifications">🔔</button>
+      <span class="notif-badge" id="notifCount">3</span>
+    </div>
+    <div id="navGuest" class="flex gap-1">
+      <button class="btn btn-outline btn-sm" onclick="showPage('login')">Login</button>
+      <button class="btn btn-primary btn-sm" onclick="showPage('register')">Register</button>
+    </div>
+    <div id="navUser" class="hidden">
+      <div class="nav-user" onclick="showPage('dashboard')">
+        <div class="avatar" id="navAvatar">S</div>
+        <span id="navName" style="font-size:0.9rem;font-weight:600">Student</span>
+      </div>
+    </div>
+    <button id="hamburger" onclick="toggleNav()"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<!-- ===================================================================== -->
+<!-- ========================= HOME PAGE ================================== -->
+<!-- ===================================================================== -->
+<div id="page-home" class="page active">
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-bg-circles">
+      <span></span><span></span><span></span>
+    </div>
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-tag">🇮🇳 Government of India Initiative</div>
+        <h1 class="hero-title">AI-Powered Internship<br>Recommendations for<br><span>PM Internship Scheme</span></h1>
+        <p class="hero-sub">Discover the perfect internship matched to your skills, education, and career aspirations. Our AI engine analyzes your profile and recommends opportunities with match percentages.</p>
+        <div class="hero-cta">
+          <button class="btn btn-accent btn-lg" onclick="showPage('register')">🚀 Get Started Free</button>
+          <button class="btn btn-lg" style="background:rgba(255,255,255,0.15);color:#fff;border:1.5px solid rgba(255,255,255,0.35);backdrop-filter:blur(8px)" onclick="showPage('internships')">🔍 Browse Internships</button>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><div class="num" id="stat1">0</div><div class="lbl">Internships Listed</div></div>
+          <div class="hero-stat"><div class="num" id="stat2">0</div><div class="lbl">Partner Companies</div></div>
+          <div class="hero-stat"><div class="num" id="stat3">0</div><div class="lbl">Skills Tracked</div></div>
+          <div class="hero-stat"><div class="num" id="stat4">0</div><div class="lbl">Students Placed</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES STRIP -->
+  <div class="features-strip">
+    <div class="container">
+      <div class="features-strip-grid">
+        <div class="feat-item"><div class="feat-icon">🤖</div><div><h4>AI Matching</h4><p>Smart recommendations</p></div></div>
+        <div class="feat-item"><div class="feat-icon">📊</div><div><h4>Skill Analysis</h4><p>Gap identification</p></div></div>
+        <div class="feat-item"><div class="feat-icon">📄</div><div><h4>Resume Builder</h4><p>ATS-optimized resumes</p></div></div>
+        <div class="feat-item"><div class="feat-icon">📍</div><div><h4>Location-Based</h4><p>Find nearby internships</p></div></div>
+        <div class="feat-item"><div class="feat-icon">🎓</div><div><h4>Course Suggestions</h4><p>Upskill for roles</p></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <section class="section" style="background:var(--bg)">
+    <div class="container">
+      <div class="section-header anim">
+        <div class="eyebrow">Simple Process</div>
+        <h2>How It Works</h2>
+        <p>Get matched to your ideal internship in 4 easy steps</p>
+      </div>
+      <div class="grid-4">
+        <div class="card text-center anim" style="animation-delay:0.1s">
+          <div style="font-size:2.5rem;margin-bottom:12px">📝</div>
+          <div class="badge badge-primary mb-1">Step 1</div>
+          <h3 style="font-size:1rem;font-weight:700;margin-bottom:8px">Create Profile</h3>
+          <p class="text-sm text-muted">Register and fill in your education, skills, and interests</p>
+        </div>
+        <div class="card text-center anim" style="animation-delay:0.2s">
+          <div style="font-size:2.5rem;margin-bottom:12px">🤖</div>
+          <div class="badge badge-info mb-1">Step 2</div>
+          <h3 style="font-size:1rem;font-weight:700;margin-bottom:8px">AI Analysis</h3>
+          <p class="text-sm text-muted">Our AI analyses your profile against 100+ opportunities</p>
+        </div>
+        <div class="card text-center anim" style="animation-delay:0.3s">
+          <div style="font-size:2.5rem;margin-bottom:12px">🎯</div>
+          <div class="badge badge-success mb-1">Step 3</div>
+          <h3 style="font-size:1rem;font-weight:700;margin-bottom:8px">Get Recommendations</h3>
+          <p class="text-sm text-muted">Receive ranked internships with match percentages</p>
+        </div>
+        <div class="card text-center anim" style="animation-delay:0.4s">
+          <div style="font-size:2.5rem;margin-bottom:12px">✅</div>
+          <div class="badge badge-warning mb-1">Step 4</div>
+          <h3 style="font-size:1rem;font-weight:700;margin-bottom:8px">Apply & Track</h3>
+          <p class="text-sm text-muted">Apply with one click and track your application status</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED INTERNSHIPS -->
+  <section class="section" style="background:var(--bg2)">
+    <div class="container">
+      <div class="section-header anim">
+        <div class="eyebrow">Top Opportunities</div>
+        <h2>Featured Internships</h2>
+        <p>Hand-picked opportunities from top companies across India</p>
+      </div>
+      <div class="grid-3" id="featuredInternships"></div>
+      <div class="text-center mt-3">
+        <button class="btn btn-primary btn-lg" onclick="showPage('internships')">View All Internships →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES PREVIEW -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header anim">
+        <div class="eyebrow">Explore by Field</div>
+        <h2>Internship Categories</h2>
+        <p>Find internships across diverse fields and industries</p>
+      </div>
+      <div class="grid-4" id="homeCats"></div>
+    </div>
+  </section>
+
+  <!-- ABOUT BANNER -->
+  <section class="section" style="background:linear-gradient(135deg,#0f172a,#1a3a7a)">
+    <div class="container">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center" class="anim">
+        <div>
+          <div class="eyebrow" style="color:var(--accent)">Government Initiative</div>
+          <h2 style="color:#fff;font-size:1.9rem;font-weight:900;margin-bottom:16px">PM Internship Scheme 2024-25</h2>
+          <p style="color:rgba(255,255,255,0.75);line-height:1.8;margin-bottom:20px">The PM Internship Scheme provides 12-month internship opportunities to youth aged 21-24 years in 500 top companies across India. Interns receive ₹5,000/month stipend plus ₹6,000 one-time grant.</p>
+          <div style="display:flex;gap:16px;flex-wrap:wrap">
+            <div style="background:rgba(255,255,255,0.1);border-radius:12px;padding:16px 20px;text-align:center"><div style="font-size:1.5rem;font-weight:900;color:var(--accent)">₹5,000</div><div style="font-size:0.78rem;color:rgba(255,255,255,0.7)">Monthly Stipend</div></div>
+            <div style="background:rgba(255,255,255,0.1);border-radius:12px;padding:16px 20px;text-align:center"><div style="font-size:1.5rem;font-weight:900;color:var(--accent)">12 Months</div><div style="font-size:0.78rem;color:rgba(255,255,255,0.7)">Duration</div></div>
+            <div style="background:rgba(255,255,255,0.1);border-radius:12px;padding:16px 20px;text-align:center"><div style="font-size:1.5rem;font-weight:900;color:var(--accent)">500+</div><div style="font-size:0.78rem;color:rgba(255,255,255,0.7)">Companies</div></div>
+          </div>
+          <button class="btn btn-accent btn-lg mt-3" onclick="showPage('about')">Learn More →</button>
+        </div>
+        <div>
+          <div class="glass-card" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.15)">
+            <div id="homeChart" class="chart-wrap"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="nav-brand" style="color:#fff"><div class="logo-icon">🏛️</div><span>PM Internship AI</span></div>
+          <p>AI-powered internship matching for the PM Internship Scheme. Connecting India's youth with top companies.</p>
+          <div class="social-links mt-2">
+            <a href="#">🐦</a><a href="#">📘</a><a href="#">💼</a><a href="#">📸</a>
+          </div>
+        </div>
+        <div><h4>Quick Links</h4><ul><li><a href="#" onclick="showPage('home');return false">Home</a></li><li><a href="#" onclick="showPage('internships');return false">Internships</a></li><li><a href="#" onclick="showPage('companies');return false">Companies</a></li><li><a href="#" onclick="showPage('about');return false">About Scheme</a></li></ul></div>
+        <div><h4>For Students</h4><ul><li><a href="#" onclick="showPage('register');return false">Register</a></li><li><a href="#" onclick="showPage('login');return false">Login</a></li><li><a href="#">Resume Builder</a></li><li><a href="#">Skill Assessment</a></li></ul></div>
+        <div><h4>Support</h4><ul><li><a href="#" onclick="showPage('contact');return false">Contact Us</a></li><li><a href="#" onclick="showPage('faq');return false">FAQ</a></li><li><a href="#">Privacy Policy</a></li><li><a href="#">Terms of Use</a></li></ul></div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2024 PM Internship Scheme – Government of India. All rights reserved.</span>
+        <span>Made with ❤️ for India's Youth</span>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ===================================================================== -->
+<!-- ========================= REGISTER PAGE ============================= -->
+<!-- ===================================================================== -->
+<div id="page-register" class="page">
+  <div class="container" style="max-width:680px;padding-top:40px;padding-bottom:60px">
+    <div class="card">
+      <div class="text-center mb-2">
+        <div style="font-size:2.5rem;margin-bottom:8px">🎓</div>
+        <h2 style="font-weight:900;margin-bottom:4px">Create Your Account</h2>
+        <p class="text-muted text-sm">Join the PM Internship Scheme AI Platform</p>
+      </div>
+      <div id="regAlert"></div>
+      <form id="regForm" onsubmit="handleRegister(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">First Name *</label>
+            <input type="text" class="form-control" id="regFirstName" placeholder="Aarav" required>
+            <div class="form-error" id="err-regFirstName"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name *</label>
+            <input type="text" class="form-control" id="regLastName" placeholder="Sharma" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Email Address *</label>
+            <input type="email" class="form-control" id="regEmail" placeholder="aarav@email.com" required>
+            <div class="form-error" id="err-regEmail"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mobile Number *</label>
+            <input type="tel" class="form-control" id="regPhone" placeholder="9876543210" maxlength="10" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Password *</label>
+            <input type="password" class="form-control" id="regPass" placeholder="Min 8 characters" required minlength="8">
+            <div class="form-error" id="err-regPass"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirm Password *</label>
+            <input type="password" class="form-control" id="regPass2" placeholder="Repeat password" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Date of Birth *</label>
+            <input type="date" class="form-control" id="regDob" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Gender *</label>
+            <select class="form-control" id="regGender" required>
+              <option value="">Select Gender</option>
+              <option>Male</option><option>Female</option><option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Education Level *</label>
+            <select class="form-control" id="regEdu" required>
+              <option value="">Select Education</option>
+              <option>10th Pass</option><option>12th Pass</option><option>Diploma</option>
+              <option>B.Tech/B.E.</option><option>B.Sc</option><option>B.Com</option>
+              <option>BBA/BMS</option><option>B.A.</option><option>M.Tech</option>
+              <option>M.Sc</option><option>MBA</option><option>PhD</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Department/Stream *</label>
+            <select class="form-control" id="regDept" required>
+              <option value="">Select Department</option>
+              <option>Computer Science</option><option>Information Technology</option>
+              <option>Electronics</option><option>Mechanical</option><option>Civil</option>
+              <option>Electrical</option><option>Chemical</option><option>Finance</option>
+              <option>Marketing</option><option>HR</option><option>Data Science</option>
+              <option>Biotechnology</option><option>Design</option><option>Law</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">CGPA / Percentage *</label>
+            <input type="number" class="form-control" id="regCgpa" placeholder="8.5" min="0" max="10" step="0.1" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">State *</label>
+            <select class="form-control" id="regState" required>
+              <option value="">Select State</option>
+              <option>Andhra Pradesh</option><option>Bihar</option><option>Delhi</option>
+              <option>Gujarat</option><option>Haryana</option><option>Karnataka</option>
+              <option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option>
+              <option>Punjab</option><option>Rajasthan</option><option>Tamil Nadu</option>
+              <option>Telangana</option><option>Uttar Pradesh</option><option>West Bengal</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Preferred Industry</label>
+          <select class="form-control" id="regIndustry">
+            <option value="">Select Industry</option>
+            <option>Technology / IT</option><option>Finance / Banking</option>
+            <option>Healthcare</option><option>Education</option><option>Manufacturing</option>
+            <option>E-Commerce</option><option>Consulting</option><option>Media</option>
+            <option>Government</option><option>Startup</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Skills (comma-separated)</label>
+          <input type="text" class="form-control" id="regSkills" placeholder="Python, Excel, Communication, SQL">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Interests (comma-separated)</label>
+          <input type="text" class="form-control" id="regInterests" placeholder="Machine Learning, Finance, Design">
+        </div>
+        <div class="form-group">
+          <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer">
+            <input type="checkbox" id="regTerms" required style="margin-top:3px">
+            <span class="text-sm">I agree to the <a href="#" style="color:var(--primary)">Terms of Service</a> and <a href="#" style="color:var(--primary)">Privacy Policy</a>, and confirm I am between 21-24 years of age.</span>
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary w-full btn-lg">Create Account 🚀</button>
+        <p class="text-center text-sm mt-2 text-muted">Already have an account? <a href="#" onclick="showPage('login');return false" style="color:var(--primary);font-weight:600">Login here</a></p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- ========================= LOGIN PAGE ================================= -->
+<!-- ===================================================================== -->
+<div id="page-login" class="page">
+  <div class="container" style="max-width:460px;padding-top:60px;padding-bottom:60px">
+    <div class="card">
+      <div class="text-center mb-2">
+        <div style="font-size:2.5rem;margin-bottom:8px">🔐</div>
+        <h2 style="font-weight:900;margin-bottom:4px">Welcome Back</h2>
+        <p class="text-muted text-sm">Login to your PM Internship AI account</p>
+      </div>
+      <div id="loginAlert"></div>
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="form-label">Email Address *</label>
+          <input type="email" class="form-control" id="loginEmail" placeholder="your@email.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password *</label>
+          <input type="password" class="form-control" id="loginPass" placeholder="Your password" required>
+        </div>
+        <div class="flex justify-between items-center mb-2">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.85rem">
+            <input type="checkbox"> Remember me
+          </label>
+          <a href="#" style="color:var(--primary);font-size:0.85rem">Forgot Password?</a>
+        </div>
+        <button type="submit" class="btn btn-primary w-full btn-lg">Login →</button>
+        <div style="margin:20px 0;text-align:center;position:relative">
+          <hr style="border-color:var(--border)">
+          <span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--card);padding:0 12px;font-size:0.82rem;color:var(--text-muted)">or use demo</span>
+        </div>
+        <button type="button" class="btn btn-outline w-full" onclick="demoLogin()">👤 Demo Student Login</button>
+        <p class="text-center text-sm mt-2 text-muted">Don't have an account? <a href="#" onclick="showPage('register');return false" style="color:var(--primary);font-weight:600">Register here</a></p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- ========================= DASHBOARD ================================= -->
+<!-- ===================================================================== -->
+<div id="page-dashboard" class="page">
+  <div class="container" style="padding-top:32px;padding-bottom:60px">
+    <div class="dash-layout">
+      <!-- SIDEBAR -->
+      <div class="sidebar">
+        <div class="sidebar-user">
+          <div class="sidebar-avatar" id="sideAvatar">S</div>
+          <div class="sidebar-name" id="sideName">Student Name</div>
+          <div class="sidebar-email" id="sideEmail">email@example.com</div>
+          <div class="mt-1"><span class="badge badge-success">Active</span></div>
+        </div>
+        <nav class="sidebar-nav">
+          <a href="#" class="active" onclick="switchDashTab('overview',this);return false">📊 Overview</a>
+          <a href="#" onclick="switchDashTab('recommendations',this);return false">🤖 AI Recommendations</a>
+          <a href="#" onclick="switchDashTab('applied',this);return false">📋 My Applications</a>
+          <a href="#" onclick="switchDashTab('saved',this);return false">❤️ Saved Internships</a>
+          <a href="#" onclick="switchDashTab('skillgap',this);return false">📈 Skill Gap Analysis</a>
+          <a href="#" onclick="switchDashTab('resume',this);return false">📄 Resume Builder</a>
+          <a href="#" onclick="switchDashTab('courses',this);return false">🎓 Recommended Courses</a>
+          <a href="#" onclick="switchDashTab('profile',this);return false">👤 My Profile</a>
+          <a href="#" onclick="switchDashTab('notifications',this);return false">🔔 Notifications</a>
+          <a href="#" onclick="handleLogout();return false" style="color:var(--danger)">🚪 Logout</a>
+        </nav>
+      </div>
+
+      <!-- MAIN CONTENT -->
+      <div id="dashMain">
+
+        <!-- OVERVIEW TAB -->
+        <div id="dash-overview" class="dash-tab">
+          <h2 style="font-weight:900;margin-bottom:8px">Welcome back, <span id="dashGreetName">Student</span>! 👋</h2>
+          <p class="text-muted text-sm mb-2">Here's your internship journey at a glance</p>
+          <div class="grid-4 mb-2">
+            <div class="dash-stat-card"><div class="dash-stat-icon" style="background:rgba(26,86,219,0.1)">📋</div><div><div class="dash-stat-val" id="statApplied">0</div><div class="dash-stat-lbl">Applications Sent</div></div></div>
+            <div class="dash-stat-card"><div class="dash-stat-icon" style="background:rgba(16,185,129,0.1)">✅</div><div><div class="dash-stat-val" id="statShortlisted">0</div><div class="dash-stat-lbl">Shortlisted</div></div></div>
+            <div class="dash-stat-card"><div class="dash-stat-icon" style="background:rgba(245,158,11,0.1)">❤️</div><div><div class="dash-stat-val" id="statSaved">0</div><div class="dash-stat-lbl">Saved</div></div></div>
+            <div class="dash-stat-card"><div class="dash-stat-icon" style="background:rgba(6,182,212,0.1)">🎯</div><div><div class="dash-stat-val" id="statMatch">0%</div><div class="dash-stat-lbl">Top Match</div></div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+            <div class="card card-sm">
+              <h3 style="font-size:1rem;font-weight:700;margin-bottom:16px">Application Status</h3>
+              <div class="chart-wrap"><canvas id="appStatusChart"></canvas></div>
+            </div>
+            <div class="card card-sm">
+              <h3 style="font-size:1rem;font-weight:700;margin-bottom:16px">Skills Match Overview</h3>
+              <div id="skillMatchBars"></div>
+            </div>
+          </div>
+          <div class="card mt-2">
+            <div class="flex justify-between items-center mb-2">
+              <h3 style="font-size:1rem;font-weight:700">Recent AI Recommendations</h3>
+              <button class="btn btn-primary btn-sm" onclick="switchDashTab('recommendations',null)">View All</button>
+            </div>
+            <div id="dashRecentRec" class="grid-3"></div>
+          </div>
+        </div>
+
+        <!-- RECOMMENDATIONS TAB -->
+        <div id="dash-recommendations" class="dash-tab hidden">
+          <div class="flex justify-between items-center mb-2">
+            <div>
+              <h2 style="font-weight:900;margin-bottom:4px">🤖 AI Recommendations</h2>
+              <p class="text-muted text-sm">Personalized matches based on your profile</p>
+            </div>
+            <button class="btn btn-primary" onclick="runAIEngine()">🔄 Refresh AI</button>
+          </div>
+          <div class="alert alert-info mb-2">
+            <span>💡</span>
+            <span>Our AI analyzes your education, skills, CGPA, and interests to find the best matches for you.</span>
+          </div>
+          <div class="filter-row" id="recFilterRow">
+            <span class="filter-chip active" onclick="filterRec('all',this)">All</span>
+            <span class="filter-chip" onclick="filterRec('90',this)">90%+ Match</span>
+            <span class="filter-chip" onclick="filterRec('70',this)">70%+ Match</span>
+            <span class="filter-chip" onclick="filterRec('50',this)">50%+ Match</span>
+          </div>
+          <div id="aiRecommendations" class="grid-2"></div>
+        </div>
+
+        <!-- APPLICATIONS TAB -->
+        <div id="dash-applied" class="dash-tab hidden">
+          <h2 style="font-weight:900;margin-bottom:8px">📋 My Applications</h2>
+          <p class="text-muted text-sm mb-2">Track the status of all your internship applications</p>
+          <div id="applicationsList"></div>
+        </div>
+
+        <!-- SAVED TAB -->
+        <div id="dash-saved" class="dash-tab hidden">
+          <h2 style="font-weight:900;margin-bottom:8px">❤️ Saved Internships</h2>
+          <p class="text-muted text-sm mb-2">Internships you've bookmarked for later</p>
+          <div id="savedList" class="grid-2"></div>
+        </div>
+
+        <!-- SKILL GAP TAB -->
+        <div id="dash-skillgap" class="dash-tab hidden">
+          <h2 style="font-weight:900;margin-bottom:8px">📈 Skill Gap Analysis</h2>
+          <p class="text-muted text-sm mb-2">Identify skills you need to develop for your target roles</p>
+          <div id="skillGapContent"></div>
+        </div>
+
+        <!-- RESUME BUILDER TAB -->
+        <div id="dash-resume" class="dash-tab hidden">
+          <h2 style="font-weight:900;margin-bottom:8px">📄 Resume Builder</h2>
+          <p class="text-muted text-sm mb-2">Build an ATS-optimized resume and check your score</p>
+          <div id="resumeContent"></div>
+        </div>
+
+        <!-- COURSES TAB -->
+        <div id="dash-courses" class="dash-tab hidden">
+          <h2 style="font-weight:900;margin-bottom:8px">🎓 Recommended Courses</h2>
+          <p class="text-muted text-sm mb-2">Upskill yourself with these curated courses</p>
+          <div id="coursesContent"></div>
+        </div>
+
+        <!-- PROFILE TAB -->
+        <div id="dash-profile" class="dash-tab hidden">
+          <div class="flex justify-between items-center mb-2">
+            <div>
+              <h2 style="font-weight:900;margin-bottom:4px">👤 My Profile</h2>
+              <p class="text-muted text-sm">Manage your personal information</p>
+            </div>
+            <button class="btn btn-primary" onclick="openEditProfile()">✏️ Edit Profile</button>
+          </div>
+          <div id="profileContent"></div>
+        </div>
+
+        <!-- NOTIFICATIONS TAB -->
+        <div id="dash-notifications" class="dash-tab hidden">
+          <h2 style="font-weight:900;margin-bottom:8px">🔔 Notifications</h2>
+          <div id="dashNotifList"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- ========================= INTERNSHIPS PAGE ========================== -->
+<!-- ===================================================================== -->
+<div id="page-internships" class="page">
+  <div class="container" style="padding-top:32px;padding-bottom:60px">
+    <div class="flex justify-between items-center mb-2" style="flex-wrap:wrap;gap:12px">
+      <div>
+        <h1 style="font-weight:900;font-size:1.8rem;margin-bottom:4px">Browse Internships</h1>
+        <p class="text-muted text-sm">Explore <span id="totalCount">100</span> internship opportunities</p>
+      </div>
+    </div>
+    <div class="search-bar">
+      <div class="search-input-wrap">
+        <span class="icon">🔍</span>
+        <input type="text" id="internSearch" placeholder="Search by title, company, skill..." oninput="filterInternships()">
+      </div>
+      <select class="form-control" id="filterState" onchange="filterInternships()" style="width:auto;min-width:140px">
+        <option value="">All States</option>
+        <option>Delhi</option><option>Maharashtra</option><option>Karnataka</option>
+        <option>Tamil Nadu</option><option>Gujarat</option><option>Telangana</option>
+        <option>West Bengal</option><option>Rajasthan</option><option>Uttar Pradesh</option>
+      </select>
+      <select class="form-control" id="filterIndustry" onchange="filterInternships()" style="width:auto;min-width:160px">
+        <option value="">All Industries</option>
+        <option>Technology</option><option>Finance</option><option>Healthcare</option>
+        <option>Education</option><option>Manufacturing</option><option>E-Commerce</option>
+        <option>Consulting</option><option>Media</option><option>Government</option>
+      </select>
+      <select class="form-control" id="filterStipend" onchange="filterInternships()" style="width:auto;min-width:160px">
+        <option value="">Any Stipend</option>
+        <option value="5000">₹5,000+</option>
+        <option value="10000">₹10,000+</option>
+        <option value="15000">₹15,000+</option>
+        <option value="20000">₹20,000+</option>
+      </select>
+    </div>
+    <div class="filter-row" id="catFilterRow">
+      <span class="filter-chip active" onclick="filterByCat('',this)">All Categories</span>
+    </div>
+    <div class="grid-3" id="internshipGrid"></div>
+    <div class="pagination" id="internPagination"></div>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- ========================= CATEGORIES PAGE =========================== -->
+<!-- ===================================================================== -->
+<div id="page-categories" class="page">
+  <div class="container" style="padding-top:32px;padding-bottom:60px">
+    <div class="section-header">
+      <div class="eyebrow">Explore</div>
+      <h1>Internship Categories</h1>
+      <p>Find opportunities across 20 diverse fields</p>
+    </div>
+    <div class="grid-4" id="categoriesGrid"></div>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- ========================= COMPANIES PAGE ============================ -->
+<!-- ===================================================================== -->
+<div id="page-companies" class="page">
+  <div class="container" style="padding-top:32px;padding-bottom:60px">
+    <div class="section-header">
+      <div class="eyebrow">Partners</div>
+      <h1>Company Directory</h1>
+      <p>Top companies offering internships under the PM Internship Scheme</p>
+    </div>
+    <div class="search-bar mb-2">
+      <div class="search-input-wrap" style="flex:1">
+        <span class="icon">🔍</span>
+        <input type="text" id="companySearch" placeholder="Search companies..." oninput="filterCompanies()">
+      </div>
+      <select class="form-control" id="filterCompanyIndustry" onchange="filterCompanies()" style="width:auto;min-width:160px">
+        <option value="">All Industries</option>
+        <option>Technology</option><option>Finance</option><option>Healthcare</option>
+        <option>Manufacturing</option><option>E-Commerce</option><option>Consulting</option>
+      </select>
+    </div>
+    <div class="grid-4" id="companiesGrid"></div>
+    <div class="pagination" id="companyPagination"></div>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- ========================= ABOUT PAGE ================================ -->
+<!-- ===================================================================== -->
+<div id="page-about" class="page">
+  <div style="background:linear-gradient(135deg,#0f172a,#1a3a7a);padding:80px 0">
+    <div class="container text-center">
+      <div class="eyebrow" style="color:var(--accent)">Government of India</div>
+      <h1 style="color:#fff;font-size:2.5rem;font-weight:900;margin-bottom:16px">PM Internship Scheme</h1>
+      <p style="color:rgba(255,255,255,0.75);max-width:700px;margin:0 auto;line-height:1.8">A flagship initiative to provide practical work experience to India's youth, connecting them with top companies across sectors.</p>
+    </div>
+  </div>
+  <div class="container" style="padding-top:60px;padding-bottom:60px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-bottom:60px">
+      <div>
+        <h2 style="font-weight:900;margin-bottom:16px">About the Scheme</h2>
+        <p style="line-height:1.8;color:var(--text-muted);margin-bottom:16px">The Prime Minister's Internship Scheme (PMIS) is a transformative initiative launched by the Government of India to provide 12-month internship opportunities to youth between 21-24 years of age in top 500 companies of India.</p>
+        <p style="line-height:1.8;color:var(--text-muted);margin-bottom:16px">The scheme aims to provide 1 crore internships over 5 years, giving young Indians hands-on experience in diverse sectors including technology, finance, healthcare, and manufacturing.</p>
+        <h3 style="font-weight:700;margin-bottom:12px;font-size:1.1rem">Key Benefits</h3>
+        <ul style="list-style:none">
+          <li style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px"><span style="color:var(--success)">✅</span> Monthly stipend of ₹5,000 from the Government</li>
+          <li style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px"><span style="color:var(--success)">✅</span> One-time grant of ₹6,000 for incidental expenses</li>
+          <li style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px"><span style="color:var(--success)">✅</span> Companies contribute additional ₹500-2,000 monthly</li>
+          <li style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px"><span style="color:var(--success)">✅</span> Accident insurance coverage through PM Jeevan Jyoti</li>
+          <li style="padding:8px 0;display:flex;align-items:center;gap:10px"><span style="color:var(--success)">✅</span> Certificate of completion from participating company</li>
+        </ul>
+      </div>
+      <div>
+        <h2 style="font-weight:900;margin-bottom:16px">Eligibility Criteria</h2>
+        <div class="card mb-2">
+          <h4 style="font-weight:700;margin-bottom:12px;color:var(--primary)">Who Can Apply?</h4>
+          <ul style="list-style:none">
+            <li style="padding:6px 0;display:flex;gap:8px"><span>🔹</span>Age: 21 to 24 years as on 1st October of the year</li>
+            <li style="padding:6px 0;display:flex;gap:8px"><span>🔹</span>Not in full-time employment or education during internship</li>
+            <li style="padding:6px 0;display:flex;gap:8px"><span>🔹</span>Minimum qualification: 10th pass</li>
+            <li style="padding:6px 0;display:flex;gap:8px"><span>🔹</span>Annual family income below ₹8 lakh (preferred)</li>
+            <li style="padding:6px 0;display:flex;gap:8px"><span>🔹</span>Indian citizenship required</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4 style="font-weight:700;margin-bottom:12px;color:var(--primary)">Important Dates</h4>
+          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)"><span class="text-muted">Portal Opens</span><strong>October 2024</strong></div>
+          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)"><span class="text-muted">Application Deadline</span><strong>November 2024</strong></div>
+          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)"><span class="text-muted">Selection Announcement</span><strong>December 2024</strong></div>
+          <div style="display:flex;justify-content:space-between;padding:8px 0"><span class="text-muted">Internship Start</span><strong>January 2025</strong></div>
+        </div>
+      </div>
+    </div>
+    <!-- FAQ -->
+    <h2 style="font-weight:900;text-align:center;margin-bottom:32px">Frequently Asked Questions</h2>
+    <div id="faqList" style="max-width:800px;margin:0 auto"></div>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- ========================= FAQ PAGE ================================== -->
+<!-- ===================================================================== -->
+<div id="page-faq" class="page">
+  <div class="container" style="padding-top:40px;padding-bottom:60px;max-width:800px">
+    <div class="section-header">
+      <div class="eyebrow">Help Center</div>
+      <h1>FAQ</h1>
+      <p>Answers to commonly asked questions</p>
+    </div>
+    <div id="faqList2"></div>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- ========================= CONTACT PAGE ============================== -->
+<!-- ===================================================================== -->
+<div id="page-contact" class="page">
+  <div class="container" style="padding-top:40px;padding-bottom:60px;max-width:700px">
+    <div class="section-header">
+      <div class="eyebrow">Get in Touch</div>
+      <h1>Contact Us</h1>
+      <p>We're here to help. Reach out to us anytime.</p>
+    </div>
+    <div class="card">
+      <div id="contactAlert"></div>
+      <form onsubmit="handleContact(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Full Name *</label>
+            <input type="text" class="form-control" id="ctName" placeholder="Your name" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email *</label>
+            <input type="email" class="form-control" id="ctEmail" placeholder="your@email.com" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Subject *</label>
+          <select class="form-control" id="ctSubject" required>
+            <option value="">Select Subject</option>
+            <option>Technical Issue</option><option>Application Query</option>
+            <option>Company Registration</option><option>Scheme Information</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Message *</label>
+          <textarea class="form-control" id="ctMessage" rows="5" placeholder="Describe your query..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary w-full btn-lg">Send Message 📨</button>
+      </form>
+    </div>
+    <div class="grid-3 mt-3">
+      <div class="card card-sm text-center"><div style="font-size:2rem;margin-bottom:8px">📧</div><h4 style="font-weight:700;margin-bottom:4px">Email</h4><p class="text-sm text-muted">support@pminternship.gov.in</p></div>
+      <div class="card card-sm text-center"><div style="font-size:2rem;margin-bottom:8px">📞</div><h4 style="font-weight:700;margin-bottom:4px">Helpline</h4><p class="text-sm text-muted">1800-XXX-XXXX (Toll Free)</p></div>
+      <div class="card card-sm text-center"><div style="font-size:2rem;margin-bottom:8px">🏛️</div><h4 style="font-weight:700;margin-bottom:4px">Office</h4><p class="text-sm text-muted">Ministry of Corporate Affairs, New Delhi</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- ========================= MODALS ===================================== -->
+<!-- ===================================================================== -->
+
+<!-- INTERNSHIP DETAIL MODAL -->
+<div class="modal-overlay" id="internModal">
+  <div class="modal" style="max-width:780px">
+    <div class="modal-header">
+      <h3 id="modalTitle">Internship Details</h3>
+      <button class="modal-close" onclick="closeModal('internModal')">✕</button>
+    </div>
+    <div class="modal-body" id="internModalBody"></div>
+    <div class="modal-footer" id="internModalFooter"></div>
+  </div>
+</div>
+
+<!-- EDIT PROFILE MODAL -->
+<div class="modal-overlay" id="editProfileModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Edit Profile</h3>
+      <button class="modal-close" onclick="closeModal('editProfileModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="editProfileForm" onsubmit="saveProfile(event)">
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">First Name</label><input type="text" class="form-control" id="epFirst"></div>
+          <div class="form-group"><label class="form-label">Last Name</label><input type="text" class="form-control" id="epLast"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Phone</label><input type="tel" class="form-control" id="epPhone"></div>
+          <div class="form-group"><label class="form-label">State</label><select class="form-control" id="epState"><option>Delhi</option><option>Maharashtra</option><option>Karnataka</option><option>Tamil Nadu</option><option>Gujarat</option><option>Other</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Education</label><select class="form-control" id="epEdu"><option>B.Tech/B.E.</option><option>B.Sc</option><option>MBA</option><option>M.Tech</option><option>Other</option></select></div>
+          <div class="form-group"><label class="form-label">Department</label><select class="form-control" id="epDept"><option>Computer Science</option><option>IT</option><option>Electronics</option><option>Finance</option><option>Other</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">CGPA</label><input type="number" class="form-control" id="epCgpa" min="0" max="10" step="0.1"></div>
+          <div class="form-group"><label class="form-label">Preferred Industry</label><select class="form-control" id="epIndustry"><option>Technology / IT</option><option>Finance / Banking</option><option>Healthcare</option><option>Manufacturing</option><option>Other</option></select></div>
+        </div>
+        <div class="form-group"><label class="form-label">Skills (comma-separated)</label><input type="text" class="form-control" id="epSkills"></div>
+        <div class="form-group"><label class="form-label">Interests (comma-separated)</label><input type="text" class="form-control" id="epInterests"></div>
+        <div class="form-group"><label class="form-label">Bio</label><textarea class="form-control" id="epBio" rows="3" placeholder="Tell us about yourself..."></textarea></div>
+        <div class="modal-footer" style="padding:0;border:none">
+          <button type="button" class="btn btn-outline" onclick="closeModal('editProfileModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes ✓</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- FEEDBACK MODAL -->
+<div class="modal-overlay" id="feedbackModal">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <h3>Share Feedback</h3>
+      <button class="modal-close" onclick="closeModal('feedbackModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Rating</label>
+        <div id="starRating" style="display:flex;gap:8px;font-size:1.8rem;margin-bottom:8px">
+          <span onclick="setRating(1)" class="star" style="cursor:pointer">⭐</span>
+          <span onclick="setRating(2)" class="star" style="cursor:pointer">⭐</span>
+          <span onclick="setRating(3)" class="star" style="cursor:pointer">⭐</span>
+          <span onclick="setRating(4)" class="star" style="cursor:pointer">⭐</span>
+          <span onclick="setRating(5)" class="star" style="cursor:pointer">⭐</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <select class="form-control" id="fbCat">
+          <option>General Feedback</option><option>UI/UX</option><option>AI Recommendations</option>
+          <option>Bug Report</option><option>Feature Request</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Your Feedback</label>
+        <textarea class="form-control" id="fbText" rows="4" placeholder="Share your thoughts..."></textarea>
+      </div>
+      <button class="btn btn-primary w-full" onclick="submitFeedback()">Submit Feedback</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =====================================================================
+// ======================== DATA GENERATION ============================
+// =====================================================================
+
+/* ---- 100 TECHNICAL SKILLS ---- */
+const technicalSkills = [
+  'Python','JavaScript','Java','C++','C#','TypeScript','React.js','Node.js','Angular','Vue.js',
+  'SQL','MySQL','PostgreSQL','MongoDB','Redis','Django','Flask','Spring Boot','Express.js','FastAPI',
+  'Machine Learning','Deep Learning','TensorFlow','PyTorch','Scikit-learn','NLP','Computer Vision',
+  'Data Analysis','Pandas','NumPy','Matplotlib','Tableau','Power BI','Excel','R Programming',
+  'AWS','Azure','Google Cloud','Docker','Kubernetes','DevOps','CI/CD','Git','GitHub','Linux',
+  'HTML','CSS','Bootstrap','Tailwind CSS','PHP','Laravel','Ruby on Rails','GraphQL','REST API',
+  'Blockchain','Solidity','Cybersecurity','Network Security','Ethical Hacking','Penetration Testing',
+  'Android Development','iOS Development','React Native','Flutter','Swift','Kotlin',
+  'AutoCAD','SolidWorks','MATLAB','Simulink','VLSI','Embedded Systems','IoT',
+  'SEO','Digital Marketing','Content Marketing','Google Analytics','Social Media Marketing',
+  'Accounting','Tally','SAP','Oracle ERP','Financial Modeling','Valuation','Risk Analysis',
+  'UI/UX Design','Figma','Adobe XD','Photoshop','Illustrator','Video Editing','3D Modeling',
+  'Supply Chain Management','Operations Research','Six Sigma','Project Management','Agile','Scrum',
+  'Bioinformatics','SPSS','Stata','SAS','Clinical Research','Lab Techniques','PCR'
+];
+
+/* ---- 100 SOFT SKILLS ---- */
+const softSkills = [
+  'Communication','Teamwork','Leadership','Problem Solving','Critical Thinking','Creativity',
+  'Adaptability','Time Management','Work Ethic','Attention to Detail','Interpersonal Skills',
+  'Emotional Intelligence','Conflict Resolution','Decision Making','Negotiation','Presentation Skills',
+  'Active Listening','Public Speaking','Empathy','Collaboration','Self-Motivation','Multitasking',
+  'Organizational Skills','Positive Attitude','Reliability','Flexibility','Stress Management',
+  'Cultural Awareness','Networking','Mentoring','Coaching','Persuasion','Innovation',
+  'Strategic Thinking','Analytical Thinking','Research Skills','Report Writing','Data Interpretation',
+  'Customer Service','Client Management','Stakeholder Management','Risk Management',
+  'Business Acumen','Commercial Awareness','Entrepreneurial Mindset','Initiative',
+  'Planning','Budgeting','Resource Allocation','Process Improvement','Change Management',
+  'Quality Control','Compliance','Ethics','Integrity','Professionalism','Patience',
+  'Observation','Curiosity','Open-mindedness','Humility','Persistence','Resilience',
+  'Goal Setting','Accountability','Self-awareness','Mindfulness','Constructive Feedback',
+  'Conflict Management','Mediation','Team Building','Motivation','Delegation',
+  'Cross-functional Collaboration','Virtual Communication','Remote Work','Documentation',
+  'Knowledge Transfer','Training Skills','Facilitation','Event Management','Storytelling',
+  'Brand Building','Community Management','Volunteer Work','Social Responsibility',
+  'Sustainability Mindset','Diversity and Inclusion','Global Mindset','Language Skills',
+  'Speed Reading','Memory Techniques','Note Taking','Brainstorming','Mind Mapping',
+  'Prioritization','Energy Management','Feedback Reception','Iteration','Continuous Learning',
+  'Curiosity-Driven Learning','Self-directed Learning','Peer Learning','Experiential Learning'
+];
+
+/* ---- 20 INTERNSHIP CATEGORIES ---- */
+const internCategories = [
+  {name:'Technology & IT',icon:'💻',count:18,desc:'Software, AI, Web Development'},
+  {name:'Finance & Banking',icon:'💰',count:12,desc:'Investment, Accounting, Analysis'},
+  {name:'Marketing & Sales',icon:'📣',count:10,desc:'Digital, Content, Brand Marketing'},
+  {name:'Healthcare',icon:'🏥',count:8,desc:'Medical, Pharma, Biotech'},
+  {name:'Manufacturing',icon:'🏭',count:7,desc:'Operations, Quality, Production'},
+  {name:'Consulting',icon:'📊',count:6,desc:'Strategy, Business, Management'},
+  {name:'Education & EdTech',icon:'🎓',count:5,desc:'Teaching, Curriculum, E-learning'},
+  {name:'E-Commerce & Retail',icon:'🛒',count:6,desc:'Operations, Merchandising, Logistics'},
+  {name:'Media & Entertainment',icon:'🎬',count:5,desc:'Content, Production, Journalism'},
+  {name:'Government & Public Sector',icon:'🏛️',count:4,desc:'Policy, Administration, Welfare'},
+  {name:'Data Science & Analytics',icon:'📈',count:8,desc:'ML, BI, Data Engineering'},
+  {name:'Design & UX',icon:'🎨',count:5,desc:'UI/UX, Graphic, Product Design'},
+  {name:'Supply Chain & Logistics',icon:'🚚',count:4,desc:'Procurement, Warehouse, Delivery'},
+  {name:'Human Resources',icon:'👥',count:3,desc:'Recruitment, L&D, Payroll'},
+  {name:'Legal & Compliance',icon:'⚖️',count:3,desc:'Law, Regulatory, IPR'},
+  {name:'Agriculture & Environment',icon:'🌱',count:3,desc:'Agritech, Sustainability, Environment'},
+  {name:'Energy & Infrastructure',icon:'⚡',count:3,desc:'Renewable Energy, Civil, Construction'},
+  {name:'Cybersecurity',icon:'🔒',count:3,desc:'Security, Networking, Compliance'},
+  {name:'Biotechnology',icon:'🧬',count:3,desc:'Research, Lab, Clinical Trials'},
+  {name:'Startup & Innovation',icon:'🚀',count:2,desc:'Product, Growth, Strategy'}
+];
+
+/* ---- 100 COMPANIES ---- */
+const companyNames = [
+  'Tata Consultancy Services','Infosys','Wipro','HCL Technologies','Tech Mahindra',
+  'Reliance Industries','HDFC Bank','ICICI Bank','State Bank of India','Axis Bank',
+  'Flipkart','Amazon India','Paytm','Zomato','Swiggy',
+  'Bajaj Finance','Mahindra & Mahindra','Maruti Suzuki','TVS Motor','Hero MotoCorp',
+  'Sun Pharmaceutical','Dr. Reddy\'s Laboratories','Cipla','Lupin','Biocon',
+  'Larsen & Toubro','Adani Group','Vedanta','JSW Steel','Tata Steel',
+  'Byju\'s','Unacademy','upGrad','Coursera India','Great Learning',
+  'Ola','Uber India','MakeMyTrip','OYO Rooms','Airbnb India',
+  'Deloitte India','Ernst & Young','KPMG India','PwC India','McKinsey India',
+  'Google India','Microsoft India','IBM India','Accenture India','Cognizant',
+  'ONGC','BHEL','GAIL India','Indian Oil','NTPC',
+  'Nykaa','Myntra','Meesho','Urban Company','CRED',
+  'PhonePe','Razorpay','BharatPe','PolicyBazaar','Groww',
+  'Delhivery','Blue Dart','Ecom Express','Xpressbees','Rivigo',
+  'HUL','P&G India','ITC Limited','Nestle India','Britannia',
+  'Apollo Hospitals','Fortis Healthcare','Narayana Health','Medanta','Max Healthcare',
+  'Vedantu','Simplilearn','NIIT Technologies','Edureka','Codecademy India',
+  'Zydus Cadila','Mankind Pharma','Torrent Pharmaceuticals','Alembic','Wockhardt',
+  'ISRO','DRDO','CSIR','NASSCOM','CII',
+  'Navi Technologies','Slice','Jupiter','Fi Money','Niyo'
+];
+
+const industries = ['Technology','Finance','E-Commerce','Healthcare','Manufacturing',
+  'Education','Consulting','Energy','FMCG','Logistics','Media','Government','Startup'];
+const states = ['Delhi','Maharashtra','Karnataka','Tamil Nadu','Gujarat',
+  'Telangana','West Bengal','Rajasthan','Uttar Pradesh','Haryana','Punjab','Kerala'];
+
+const companies = companyNames.map((name,i) => ({
+  id: i+1,
+  name,
+  industry: industries[i % industries.length],
+  state: states[i % states.length],
+  logo: name.charAt(0).toUpperCase(),
+  size: ['1000-5000','5000-10000','10000+','500-1000'][i%4],
+  rating: (3.5 + Math.random()*1.4).toFixed(1),
+  internships: Math.floor(Math.random()*8)+1,
+  founded: 1980 + Math.floor(Math.random()*40),
+  desc: `${name} is a leading ${industries[i%industries.length]} company offering world-class internship opportunities under the PM Internship Scheme.`
+}));
+
+/* ---- 100 INTERNSHIPS ---- */
+const deptMap = {
+  'Technology':['Computer Science','Information Technology','Data Science','Electronics'],
+  'Finance':['Finance','Commerce','Economics','MBA'],
+  'E-Commerce':['Computer Science','Marketing','Operations','Business'],
+  'Healthcare':['Biotechnology','Pharmacy','Medicine','Nursing'],
+  'Manufacturing':['Mechanical','Civil','Chemical','Electrical'],
+  'Education':['Education','Computer Science','Content Writing','Psychology'],
+  'Consulting':['MBA','Finance','Computer Science','Business'],
+  'Energy':['Electrical','Mechanical','Chemical','Environmental'],
+  'FMCG':['Marketing','MBA','Supply Chain','Food Technology'],
+  'Logistics':['Operations','Supply Chain','IT','Mechanical'],
+  'Media':['Journalism','Communication','Design','Marketing'],
+  'Government':['Law','Public Administration','IT','Finance'],
+  'Startup':['Computer Science','Marketing','Business','Design']
+};
+
+const internTitles = [
+  'Software Development Intern','Data Science Intern','Machine Learning Intern','Frontend Developer Intern',
+  'Backend Developer Intern','Full Stack Intern','Cybersecurity Intern','Cloud Computing Intern',
+  'Business Analyst Intern','Financial Analyst Intern','Investment Banking Intern','Accounting Intern',
+  'Marketing Intern','Digital Marketing Intern','Content Writing Intern','SEO Intern',
+  'HR Intern','Operations Intern','Supply Chain Intern','Procurement Intern',
+  'Product Management Intern','UX Design Intern','Graphic Design Intern','Research Intern',
+  'Healthcare Data Intern','Biotech Research Intern','Pharma Sales Intern','Clinical Research Intern',
+  'Mechanical Engineering Intern','Civil Engineering Intern','Electrical Engineering Intern',
+  'IoT Development Intern','Mobile App Intern','Android Dev Intern','iOS Dev Intern',
+  'AI Research Intern','Data Analytics Intern','Business Intelligence Intern','ERP Intern',
+  'DevOps Intern','Network Engineering Intern','Quality Assurance Intern','Testing Intern',
+  'Social Media Intern','Public Relations Intern','Brand Management Intern','E-Commerce Intern',
+  'Legal Intern','Policy Research Intern','Government Affairs Intern','Education Consultant Intern'
+];
+
+const skillSets = {
+  'Software Development Intern': ['Python','JavaScript','Git','Problem Solving'],
+  'Data Science Intern': ['Python','Machine Learning','Pandas','NumPy','SQL'],
+  'Machine Learning Intern': ['Python','TensorFlow','PyTorch','Machine Learning','Deep Learning'],
+  'Frontend Developer Intern': ['HTML','CSS','JavaScript','React.js','Figma'],
+  'Backend Developer Intern': ['Node.js','Python','SQL','REST API','Docker'],
+  'Financial Analyst Intern': ['Excel','Financial Modeling','SQL','Power BI','Accounting'],
+  'Marketing Intern': ['Digital Marketing','SEO','Content Marketing','Google Analytics','Communication'],
+  'HR Intern': ['Recruitment','Communication','MS Excel','Interpersonal Skills','Documentation'],
+  'UX Design Intern': ['Figma','Adobe XD','UI/UX Design','Photoshop','Communication'],
+  'Data Analytics Intern': ['SQL','Python','Tableau','Excel','Data Analysis'],
+  'Cybersecurity Intern': ['Cybersecurity','Network Security','Python','Linux','Ethical Hacking'],
+  'Cloud Computing Intern': ['AWS','Azure','Docker','Kubernetes','Linux']
+};
+
+const internships = Array.from({length:100},(_,i) => {
+  const comp = companies[i];
+  const titleIdx = i % internTitles.length;
+  const title = internTitles[titleIdx];
+  const reqSkills = skillSets[title] || 
+    [technicalSkills[i%100], technicalSkills[(i+5)%100], softSkills[i%100], softSkills[(i+3)%100]];
+  const industry = comp.industry;
+  const depts = deptMap[industry] || ['Computer Science','Business','Science','Commerce'];
+  const stipend = [5000,7500,10000,12000,15000,18000,20000,25000][i%8];
+  return {
+    id: i+1,
+    title,
+    company: comp.name,
+    companyId: comp.id,
+    logo: comp.logo,
+    industry: comp.industry,
+    state: comp.state,
+    location: `${['Mumbai','Delhi','Bangalore','Hyderabad','Chennai','Pune','Kolkata','Ahmedabad','Jaipur','Noida'][i%10]}, ${comp.state}`,
+    duration: ['3 months','6 months','12 months'][i%3],
+    stipend,
+    stipendStr: `₹${stipend.toLocaleString()}/month`,
+    requiredSkills: reqSkills,
+    preferredDept: depts[i%depts.length],
+    minCgpa: [5.0,6.0,6.5,7.0,7.5,8.0][i%6],
+    openings: Math.floor(Math.random()*10)+1,
+    category: internCategories[i%internCategories.length].name,
+    posted: new Date(2024, 8 + Math.floor(i/20), (i%28)+1).toLocaleDateString('en-IN'),
+    deadline: new Date(2024, 10 + Math.floor(i/20), (i%28)+1).toLocaleDateString('en-IN'),
+    description: `This is an exciting ${title} opportunity at ${comp.name}. You will work with a dynamic team, gain hands-on experience, and contribute to real projects in the ${industry} sector. Under the PM Internship Scheme, you'll receive a monthly stipend and invaluable industry exposure.`,
+    responsibilities: [
+      `Work on live projects in ${industry}`,
+      `Collaborate with senior professionals`,
+      `Apply ${reqSkills[0]} in real-world scenarios`,
+      `Prepare reports and presentations`,
+      `Attend team meetings and contribute ideas`
+    ],
+    perks: ['Certificate of Completion','Letter of Recommendation','Flexible Hours','Work from Office','Mentorship'],
+    workMode: ['Office','Hybrid','Remote'][i%3],
+    applied: false,
+    saved: false
+  };
+});
+
+/* ---- 100 RECOMMENDED COURSES ---- */
+const coursePlatforms = ['Coursera','Udemy','NPTEL','edX','LinkedIn Learning','Swayam','Skillshare','YouTube','MIT OCW','Google Certificates'];
+const courseCategories = ['Programming','Data Science','Finance','Marketing','Design','Management','Engineering','Healthcare','Communication','Soft Skills'];
+const courseEmojis = ['💻','📊','💰','📣','🎨','📋','⚙️','🏥','🗣️','🌟'];
+
+const recommendedCourses = Array.from({length:100},(_,i)=>({
+  id: i+1,
+  title: [
+    'Python for Data Science and Machine Learning',
+    'Full Stack Web Development Bootcamp',
+    'Financial Modelling and Valuation',
+    'Digital Marketing Complete Course',
+    'UI/UX Design Fundamentals with Figma',
+    'SQL and Database Management',
+    'Machine Learning A-Z',
+    'Business Analytics with Excel',
+    'Communication Skills for Professionals',
+    'Project Management Professional (PMP)',
+    'Cloud Computing on AWS',
+    'React JS Complete Guide',
+    'Corporate Finance and Investment Banking',
+    'SEO and Content Marketing',
+    'Data Visualization with Tableau',
+    'Cybersecurity Fundamentals',
+    'Mobile App Development with Flutter',
+    'Supply Chain Management',
+    'Human Resource Management',
+    'Artificial Intelligence Fundamentals'
+  ][i%20],
+  platform: coursePlatforms[i%10],
+  category: courseCategories[i%10],
+  emoji: courseEmojis[i%10],
+  duration: ['4 weeks','6 weeks','8 weeks','10 weeks','12 weeks','3 months'][i%6],
+  level: ['Beginner','Intermediate','Advanced'][i%3],
+  rating: (3.8+Math.random()*1.1).toFixed(1),
+  enrolled: `${Math.floor(Math.random()*200+10)}K`,
+  free: i%4===0,
+  price: `₹${[499,999,1499,1999,2499,2999][i%6]}`,
+  skillsCovered: [technicalSkills[i%100], technicalSkills[(i+10)%100]],
+  relevantFor: internTitles[i%internTitles.length]
+}));
+
+/* ---- FAQ DATA ---- */
+const faqData = [
+  {q:'What is the PM Internship Scheme?',a:'The PM Internship Scheme is a Government of India initiative that provides 12-month internship opportunities to youth aged 21-24 years in top 500 companies across India, with a monthly stipend of ₹5,000.'},
+  {q:'Who is eligible to apply?',a:'Indian citizens between 21-24 years of age who are not in full-time employment or education during the internship period. Minimum qualification is 10th pass. Preference is given to candidates with annual family income below ₹8 lakh.'},
+  {q:'What is the stipend amount?',a:'Interns receive ₹5,000/month from the Government plus an additional contribution from the company. They also receive a one-time ₹6,000 grant for incidental expenses at the start of the internship.'},
+  {q:'How long is the internship?',a:'The internship is for 12 months. However, companies may offer shorter durations of 3 or 6 months depending on their requirements.'},
+  {q:'How does the AI recommendation work?',a:'Our AI engine analyzes your profile including education, CGPA, skills, interests, and preferred location to match you with the most suitable internships. Each recommendation comes with a match percentage and detailed reasoning.'},
+  {q:'Can I apply to multiple internships?',a:'Yes, you can apply to multiple internships simultaneously. Our platform allows you to track all your applications in one place.'},
+  {q:'How do I build my resume on this platform?',a:'Navigate to your dashboard and click on "Resume Builder". Fill in your details, projects, and skills, and our system will generate an ATS-optimized resume. You can also check your resume score and get improvement suggestions.'},
+  {q:'What is the Skill Gap Analysis feature?',a:'The Skill Gap Analysis compares your current skills with the skills required for your target internship roles and highlights missing skills. It also suggests courses to help you bridge these gaps.'},
+  {q:'Is there any fee to use this platform?',a:'No, this platform is completely free to use for students. It is a government initiative designed to help Indian youth find quality internship opportunities.'},
+  {q:'How do I contact support?',a:'You can reach our support team through the Contact page, email at support@pminternship.gov.in, or call our toll-free helpline 1800-XXX-XXXX.'},
+  {q:'What companies are part of the scheme?',a:'Over 500 top companies across sectors including Technology, Finance, Healthcare, Manufacturing, E-Commerce, and more participate in the PM Internship Scheme.'},
+  {q:'How are interns selected?',a:'Companies review applications submitted through the portal and shortlist candidates based on their profile, skills, and educational background. Shortlisted candidates may be invited for interviews.'}
+];
+
+/* ---- NOTIFICATIONS ---- */
+const sampleNotifications = [
+  {id:1, title:'New Match Found!', msg:'TCS has a 94% match internship for you in Software Development', time:'2 hours ago', read:false, type:'match'},
+  {id:2, title:'Application Update', msg:'Your application to Infosys Data Science Intern has been shortlisted!', time:'5 hours ago', read:false, type:'update'},
+  {id:3, title:'Deadline Reminder', msg:'3 internships you saved are closing in 48 hours', time:'1 day ago', read:false, type:'reminder'},
+  {id:4, title:'New Courses Available', msg:'5 new courses have been added matching your skill gaps', time:'2 days ago', read:true, type:'course'},
+  {id:5, title:'Profile Completion', msg:'Complete your profile to get 40% better recommendations', time:'3 days ago', read:true, type:'profile'},
+  {id:6, title:'Scheme Update', msg:'PM Internship Scheme 2025 applications are now open!', time:'5 days ago', read:true, type:'news'}
+];
+
+// =====================================================================
+// ======================== STATE MANAGEMENT ===========================
+// =====================================================================
+let currentUser = null;
+let currentPage = 'home';
+let internPage = 1;
+const ITEMS_PER_PAGE = 9;
+let filteredInternships = [...internships];
+let filteredCompanies = [...companies];
+let companyPage = 1;
+const COMP_PER_PAGE = 12;
+let feedbackRating = 0;
+let currentInternFilter = '';
+let recMinMatch = 0;
+
+function loadState() {
+  const saved = localStorage.getItem('pmis_user');
+  if(saved) {
+    currentUser = JSON.parse(saved);
+    onLoginSuccess();
+  }
+}
+
+function saveUserState() {
+  if(currentUser) localStorage.setItem('pmis_user', JSON.stringify(currentUser));
+}
+
+// =====================================================================
+// ======================== AUTH FUNCTIONS =============================
+// =====================================================================
+function handleRegister(e) {
+  e.preventDefault();
+  const pass = document.getElementById('regPass').value;
+  const pass2 = document.getElementById('regPass2').value;
+  if(pass !== pass2) { showAlert('regAlert','Passwords do not match','danger'); return; }
+  const email = document.getElementById('regEmail').value;
+  const users = JSON.parse(localStorage.getItem('pmis_users')||'[]');
+  if(users.find(u=>u.email===email)) { showAlert('regAlert','Email already registered. Please login.','danger'); return; }
+  
+  const user = {
+    id: Date.now(),
+    firstName: document.getElementById('regFirstName').value,
+    lastName: document.getElementById('regLastName').value,
+    email,
+    phone: document.getElementById('regPhone').value,
+    password: pass,
+    dob: document.getElementById('regDob').value,
+    gender: document.getElementById('regGender').value,
+    education: document.getElementById('regEdu').value,
+    department: document.getElementById('regDept').value,
+    cgpa: parseFloat(document.getElementById('regCgpa').value)||7.0,
+    state: document.getElementById('regState').value,
+    industry: document.getElementById('regIndustry').value,
+    skills: document.getElementById('regSkills').value.split(',').map(s=>s.trim()).filter(Boolean),
+    interests: document.getElementById('regInterests').value.split(',').map(s=>s.trim()).filter(Boolean),
+    bio: '',
+    applications: [],
+    saved: [],
+    notifications: JSON.parse(JSON.stringify(sampleNotifications)),
+    joined: new Date().toLocaleDateString('en-IN')
+  };
+  users.push(user);
+  localStorage.setItem('pmis_users', JSON.stringify(users));
+  currentUser = user;
+  onLoginSuccess();
+  showToast('Account created successfully! Welcome aboard 🎉','success');
+  showPage('dashboard');
+}
+
+function handleLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('loginEmail').value;
+  const pass = document.getElementById('loginPass').value;
+  const users = JSON.parse(localStorage.getItem('pmis_users')||'[]');
+  const user = users.find(u=>u.email===email && u.password===pass);
+  if(!user) { showAlert('loginAlert','Invalid email or password. Try Demo Login.','danger'); return; }
+  currentUser = user;
+  onLoginSuccess();
+  showToast(`Welcome back, ${user.firstName}! 👋`,'success');
+  showPage('dashboard');
+}
+
+function demoLogin() {
+  const users = JSON.parse(localStorage.getItem('pmis_users')||'[]');
+  let demoUser = users.find(u=>u.email==='demo@pminternship.gov.in');
+  if(!demoUser) {
+    demoUser = {
+      id:999, firstName:'Aarav', lastName:'Sharma', email:'demo@pminternship.gov.in',
+      phone:'9876543210', password:'demo1234', dob:'2001-05-15', gender:'Male',
+      education:'B.Tech/B.E.', department:'Computer Science', cgpa:8.2, state:'Karnataka',
+      industry:'Technology / IT',
+      skills:['Python','JavaScript','Machine Learning','SQL','React.js','Communication','Problem Solving','Teamwork'],
+      interests:['AI/ML','Web Development','Data Science','Finance'],
+      bio:'Passionate CS student from Bangalore looking for AI/ML internships.',
+      applications:[], saved:[], notifications: JSON.parse(JSON.stringify(sampleNotifications)),
+      joined:'01/10/2024'
+    };
+    users.push(demoUser);
+    localStorage.setItem('pmis_users', JSON.stringify(users));
+  }
+  currentUser = demoUser;
+  onLoginSuccess();
+  showToast('Demo login successful! Explore all features 🚀','success');
+  showPage('dashboard');
+}
+
+function onLoginSuccess() {
+  saveUserState();
+  document.getElementById('navGuest').classList.add('hidden');
+  document.getElementById('navUser').classList.remove('hidden');
+  document.getElementById('notifBtn').style.display='flex';
+  const initials = (currentUser.firstName.charAt(0)+(currentUser.lastName||'').charAt(0)).toUpperCase();
+  document.getElementById('navAvatar').textContent = initials;
+  document.getElementById('navName').textContent = currentUser.firstName;
+  updateNotifCount();
+}
+
+function handleLogout() {
+  currentUser = null;
+  localStorage.removeItem('pmis_user');
+  document.getElementById('navGuest').classList.remove('hidden');
+  document.getElementById('navUser').classList.add('hidden');
+  document.getElementById('notifBtn').style.display='none';
+  showToast('Logged out successfully','info');
+  showPage('home');
+}
+
+// =====================================================================
+// ======================== PAGE ROUTING ===============================
+// =====================================================================
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const pg = document.getElementById('page-'+name);
+  if(!pg) return;
+  pg.classList.add('active');
+  currentPage = name;
+  window.scrollTo({top:0,behavior:'smooth'});
+  closeNavMobile();
+  // page-specific init
+  if(name==='home') initHome();
+  if(name==='internships') initInternships();
+  if(name==='categories') renderCategories();
+  if(name==='companies') initCompanies();
+  if(name==='about'||name==='faq') renderFAQ();
+  if(name==='dashboard') {
+    if(!currentUser) { showToast('Please login first','warning'); showPage('login'); return; }
+    initDashboard();
+  }
+  // update nav active
+  document.querySelectorAll('.nav-links a').forEach(a=>{
+    a.classList.remove('active');
+    if(a.getAttribute('onclick') && a.getAttribute('onclick').includes(name)) a.classList.add('active');
+  });
+  // animate elements
+  setTimeout(()=>{
+    document.querySelectorAll('.anim').forEach(el=>{
+      if(isInViewport(el)) el.classList.add('visible');
+    });
+  },100);
+}
+
+function isInViewport(el) {
+  const r = el.getBoundingClientRect();
+  return r.top < window.innerHeight;
+}
+
+window.addEventListener('scroll',()=>{
+  document.querySelectorAll('.anim:not(.visible)').forEach(el=>{
+    if(isInViewport(el)) el.classList.add('visible');
+  });
+});
+
+// =====================================================================
+// ======================== HOME PAGE ==================================
+// =====================================================================
+function initHome() {
+  animateStats();
+  renderFeaturedInternships();
+  renderHomeCategories();
+  renderHomeChart();
+}
+
+function animateStats() {
+  const targets = [100,100,200,50000];
+  const ids = ['stat1','stat2','stat3','stat4'];
+  const suffixes = ['','','','+'];
+  ids.forEach((id,i)=>{
+    let current=0; const target=targets[i];
+    const step = target/60;
+    const el = document.getElementById(id);
+    const int = setInterval(()=>{
+      current = Math.min(current+step, target);
+      el.textContent = (i===3?Math.floor(current).toLocaleString():Math.floor(current)) + suffixes[i];
+      if(current>=target) clearInterval(int);
+    },25);
+  });
+}
+
+function renderFeaturedInternships() {
+  const cont = document.getElementById('featuredInternships');
+  if(!cont) return;
+  const featured = internships.slice(0,6);
+  cont.innerHTML = featured.map(intern=>internshipCardHTML(intern)).join('');
+}
+
+function renderHomeCategories() {
+  const cont = document.getElementById('homeCats');
+  if(!cont) return;
+  cont.innerHTML = internCategories.slice(0,8).map(cat=>`
+    <div class="category-card anim" onclick="filterByCatAndGo('${cat.name}')">
+      <div class="cat-icon">${cat.icon}</div>
+      <h4>${cat.name}</h4>
+      <p>${cat.count} Internships</p>
+    </div>
+  `).join('');
+}
+
+function filterByCatAndGo(cat) {
+  currentInternFilter = cat;
+  showPage('internships');
+}
+
+function renderHomeChart() {
+  const wrap = document.getElementById('homeChart');
+  if(!wrap) return;
+  wrap.innerHTML = '<canvas id="homeChartCanvas"></canvas>';
+  setTimeout(()=>{
+    const canvas = document.getElementById('homeChartCanvas');
+    if(!canvas) return;
+    canvas.width = wrap.offsetWidth || 400;
+    canvas.height = 200;
+    const ctx = canvas.getContext('2d');
+    const data = [18,12,10,8,7,6,8,5];
+    const labels = ['IT','Finance','Marketing','Healthcare','Mfg','Consulting','Data Sci','Design'];
+    const colors = ['#1a56db','#10b981','#f59e0b','#ef4444','#06b6d4','#8b5cf6','#ec4899','#14b8a6'];
+    const maxVal = Math.max(...data);
+    const barW = canvas.width/(data.length*1.6);
+    const padding = {top:20,bottom:40,left:10,right:10};
+    const chartH = canvas.height - padding.top - padding.bottom;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    data.forEach((val,i)=>{
+      const x = padding.left + i*(canvas.width-padding.left-padding.right)/data.length + ((canvas.width-padding.left-padding.right)/data.length - barW)/2;
+      const barH = (val/maxVal)*chartH;
+      const y = padding.top + chartH - barH;
+      ctx.fillStyle = colors[i];
+      ctx.beginPath();
+      ctx.roundRect(x,y,barW,barH,4);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.8)';
+      ctx.font = '10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(labels[i],x+barW/2,canvas.height-padding.bottom+14);
+      ctx.fillText(val,x+barW/2,y-4);
+    });
+  },100);
+}
+
+// =====================================================================
+// ======================== INTERNSHIPS PAGE ===========================
+// =====================================================================
+function initInternships() {
+  // build category filter row
+  const filterRow = document.getElementById('catFilterRow');
+  if(filterRow) {
+    filterRow.innerHTML = '<span class="filter-chip active" onclick="filterByCat(\'\',this)">All</span>' +
+      internCategories.map(c=>`<span class="filter-chip" onclick="filterByCat('${c.name}',this)">${c.icon} ${c.name}</span>`).join('');
+  }
+  if(currentInternFilter) {
+    filterByCat(currentInternFilter, null);
+    currentInternFilter = '';
+  } else {
+    filteredInternships = [...internships];
+    renderInternships();
+  }
+}
+
+function filterByCat(cat, el) {
+  if(el) {
+    document.querySelectorAll('#catFilterRow .filter-chip').forEach(c=>c.classList.remove('active'));
+    el.classList.add('active');
+  }
+  const search = document.getElementById('internSearch')?.value.toLowerCase()||'';
+  const state = document.getElementById('filterState')?.value||'';
+  const industry = document.getElementById('filterIndustry')?.value||'';
+  const stipendMin = parseInt(document.getElementById('filterStipend')?.value)||0;
+  filteredInternships = internships.filter(intern=>{
+    const matchCat = !cat || intern.category===cat;
+    const matchSearch = !search || intern.title.toLowerCase().includes(search) || intern.company.toLowerCase().includes(search) || intern.requiredSkills.some(s=>s.toLowerCase().includes(search));
+    const matchState = !state || intern.state===state;
+    const matchInd = !industry || intern.industry.toLowerCase().includes(industry.toLowerCase());
+    const matchStipend = intern.stipend >= stipendMin;
+    return matchCat&&matchSearch&&matchState&&matchInd&&matchStipend;
+  });
+  internPage=1;
+  renderInternships();
+  document.getElementById('totalCount').textContent = filteredInternships.length;
+}
+
+function filterInternships() { filterByCat('',null); }
+
+function renderInternships() {
+  const grid = document.getElementById('internshipGrid');
+  if(!grid) return;
+  const start=(internPage-1)*ITEMS_PER_PAGE, end=start+ITEMS_PER_PAGE;
+  const pageItems = filteredInternships.slice(start,end);
+  if(pageItems.length===0) { grid.innerHTML='<div class="card" style="grid-column:1/-1;text-align:center;padding:48px"><div style="font-size:3rem;margin-bottom:12px">🔍</div><h3>No internships found</h3><p class="text-muted">Try adjusting your search filters</p></div>'; }
+  else grid.innerHTML = pageItems.map(i=>internshipCardHTML(i)).join('');
+  renderPagination('internPagination', filteredInternships.length, ITEMS_PER_PAGE, internPage, (p)=>{internPage=p;renderInternships();window.scrollTo({top:200,behavior:'smooth'});});
+}
+
+function internshipCardHTML(intern) {
+  const isSaved = currentUser && currentUser.saved.includes(intern.id);
+  const isApplied = currentUser && currentUser.applications.find(a=>a.id===intern.id);
+  return `
+  <div class="internship-card" onclick="openInternDetail(${intern.id})">
+    <div class="intern-card-top">
+      <div class="company-logo">${intern.logo}</div>
+      <div style="flex:1">
+        <div class="intern-title">${intern.title}</div>
+        <div class="intern-company">${intern.company}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">
+        ${isApplied?'<span class="badge badge-success">Applied</span>':''}
+        ${isSaved?'<span style="color:var(--accent)">❤️</span>':''}
+      </div>
+    </div>
+    <div class="intern-meta">
+      <span class="intern-meta-item">📍 ${intern.location.split(',')[0]}</span>
+      <span class="intern-meta-item">💰 ${intern.stipendStr}</span>
+      <span class="intern-meta-item">🗓️ ${intern.duration}</span>
+      <span class="intern-meta-item">🏢 ${intern.workMode}</span>
+    </div>
+    <div class="intern-skills">
+      ${intern.requiredSkills.slice(0,3).map(s=>`<span class="skill-chip">${s}</span>`).join('')}
+      ${intern.requiredSkills.length>3?`<span class="skill-chip">+${intern.requiredSkills.length-3}</span>`:''}
+    </div>
+    <div class="flex justify-between items-center" style="font-size:0.8rem;color:var(--text-muted)">
+      <span>📅 Posted: ${intern.posted}</span>
+      <span style="color:var(--danger)">⚡ ${intern.openings} opening${intern.openings>1?'s':''}</span>
+    </div>
+    <div class="intern-actions" onclick="event.stopPropagation()">
+      <button class="btn btn-primary btn-sm" onclick="applyInternship(${intern.id})">${isApplied?'✓ Applied':'Apply Now'}</button>
+      <button class="btn btn-outline btn-sm ${isSaved?'saved':''}" onclick="saveInternship(${intern.id},this)">${isSaved?'❤️ Saved':'🤍 Save'}</button>
+      <button class="btn btn-sm" style="background:var(--bg2);border:1px solid var(--border)" onclick="openInternDetail(${intern.id})">Details</button>
+    </div>
+  </div>`;
+}
+
+function openInternDetail(id) {
+  const intern = internships.find(i=>i.id===id);
+  if(!intern) return;
+  const isSaved = currentUser && currentUser.saved.includes(intern.id);
+  const isApplied = currentUser && currentUser.applications.find(a=>a.id===intern.id);
+  const match = currentUser ? calculateMatch(intern, currentUser) : null;
+
+  document.getElementById('modalTitle').textContent = intern.title;
+  document.getElementById('internModalBody').innerHTML = `
+    <div style="display:flex;align-items:flex-start;gap:16px;margin-bottom:20px;flex-wrap:wrap">
+      <div class="company-logo" style="width:64px;height:64px;font-size:1.4rem">${intern.logo}</div>
+      <div style="flex:1">
+        <h2 style="font-weight:900;margin-bottom:4px">${intern.title}</h2>
+        <p style="color:var(--text-muted);margin-bottom:8px">${intern.company} · ${intern.location}</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <span class="badge badge-primary">${intern.industry}</span>
+          <span class="badge badge-info">${intern.workMode}</span>
+          <span class="badge badge-success">${intern.duration}</span>
+        </div>
+      </div>
+      ${match ? `<div style="text-align:center;background:rgba(26,86,219,0.08);border-radius:12px;padding:12px 16px">
+        <div style="font-size:1.8rem;font-weight:900;color:var(--primary)">${match.score}%</div>
+        <div style="font-size:0.75rem;color:var(--text-muted)">AI Match</div>
+      </div>` : ''}
+    </div>
+    <div class="grid-4" style="gap:12px;margin-bottom:20px">
+      <div class="card card-sm text-center" style="padding:12px"><div style="font-size:1.2rem;font-weight:900;color:var(--primary)">${intern.stipendStr}</div><div class="text-sm text-muted">Stipend</div></div>
+      <div class="card card-sm text-center" style="padding:12px"><div style="font-size:1.2rem;font-weight:900;color:var(--primary)">${intern.duration}</div><div class="text-sm text-muted">Duration</div></div>
+      <div class="card card-sm text-center" style="padding:12px"><div style="font-size:1.2rem;font-weight:900;color:var(--primary)">${intern.openings}</div><div class="text-sm text-muted">Openings</div></div>
+      <div class="card card-sm text-center" style="padding:12px"><div style="font-size:1.2rem;font-weight:900;color:var(--primary)">${intern.minCgpa}+</div><div class="text-sm text-muted">Min CGPA</div></div>
+    </div>
+    ${match ? `<div class="alert alert-info mb-2"><span>🤖</span><span><strong>AI Analysis:</strong> ${match.reason}</span></div>` : ''}
+    <h4 style="font-weight:700;margin-bottom:8px">About the Role</h4>
+    <p style="color:var(--text-muted);line-height:1.7;margin-bottom:16px">${intern.description}</p>
+    <h4 style="font-weight:700;margin-bottom:8px">Key Responsibilities</h4>
+    <ul style="list-style:none;margin-bottom:16px">
+      ${intern.responsibilities.map(r=>`<li style="padding:5px 0;display:flex;gap:8px;color:var(--text-muted)"><span>▸</span>${r}</li>`).join('')}
+    </ul>
+    <h4 style="font-weight:700;margin-bottom:8px">Required Skills</h4>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px">
+      ${intern.requiredSkills.map(s=>{
+        const have = currentUser && currentUser.skills.some(us=>us.toLowerCase()===s.toLowerCase());
+        return `<span class="skill-tag ${have?'have':'missing'}">${have?'✓':'✗'} ${s}</span>`;
+      }).join('')}
+    </div>
+    ${match && match.missingSkills.length ? `<div class="alert alert-warning"><span>📚</span><span><strong>Skill Gaps:</strong> ${match.missingSkills.join(', ')}. Consider taking relevant courses.</span></div>` : ''}
+    <h4 style="font-weight:700;margin-bottom:8px">Perks</h4>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px">
+      ${intern.perks.map(p=>`<span class="badge badge-info">${p}</span>`).join('')}
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:0.85rem;color:var(--text-muted)">
+      <span>📅 Posted: ${intern.posted}</span>
+      <span style="color:var(--danger)">⏰ Deadline: ${intern.deadline}</span>
+    </div>
+  `;
+  document.getElementById('internModalFooter').innerHTML = `
+    <button class="btn btn-outline btn-sm ${isSaved?'saved':''}" onclick="saveInternship(${intern.id},this)">
+      ${isSaved?'❤️ Saved':'🤍 Save'}
+    </button>
+    <button class="btn btn-primary ${isApplied?'btn-success':''}" onclick="applyInternship(${intern.id})">
+      ${isApplied?'✓ Already Applied':'Apply Now 🚀'}
+    </button>
+  `;
+  openModal('internModal');
+}
+
+// =====================================================================
+// ======================== APPLY & SAVE ===============================
+// =====================================================================
+function applyInternship(id) {
+  if(!currentUser) { showToast('Please login to apply','warning'); showPage('login'); return; }
+  if(currentUser.applications.find(a=>a.id===id)) { showToast('Already applied to this internship','info'); return; }
+  const intern = internships.find(i=>i.id===id);
+  currentUser.applications.push({
+    id, title:intern.title, company:intern.company, logo:intern.logo,
+    status:'Applied', appliedOn:new Date().toLocaleDateString('en-IN'),
+    timeline:[
+      {step:'Application Submitted',date:new Date().toLocaleDateString('en-IN'),done:true},
+      {step:'Profile Reviewed',date:'Pending',done:false},
+      {step:'Shortlisted',date:'Pending',done:false},
+      {step:'Interview Scheduled',date:'Pending',done:false},
+      {step:'Offer Letter',date:'Pending',done:false}
+    ]
+  });
+  saveUserState();
+  persistUsers();
+  showToast(`Applied to ${intern.title} at ${intern.company} ✅`,'success');
+  // refresh current view
+  renderInternships();
+}
+
+function saveInternship(id, btn) {
+  if(!currentUser) { showToast('Please login to save','warning'); showPage('login'); return; }
+  const intern = internships.find(i=>i.id===id);
+  const idx = currentUser.saved.indexOf(id);
+  if(idx===-1) {
+    currentUser.saved.push(id);
+    if(btn) { btn.textContent='❤️ Saved'; btn.classList.add('saved'); }
+    showToast(`Saved: ${intern.title}`,'success');
+  } else {
+    currentUser.saved.splice(idx,1);
+    if(btn) { btn.textContent='🤍 Save'; btn.classList.remove('saved'); }
+    showToast(`Removed from saved`,'info');
+  }
+  saveUserState();
+  persistUsers();
+}
+
+function persistUsers() {
+  if(!currentUser) return;
+  const users = JSON.parse(localStorage.getItem('pmis_users')||'[]');
+  const idx = users.findIndex(u=>u.id===currentUser.id);
+  if(idx!==-1) users[idx]=currentUser;
+  localStorage.setItem('pmis_users', JSON.stringify(users));
+}
+
+// =====================================================================
+// ======================== AI ENGINE ==================================
+// =====================================================================
+function calculateMatch(intern, user) {
+  let score = 0;
+  const reasons = [];
+  const missingSkills = [];
+
+  // Skill match (40%)
+  const requiredSkills = intern.requiredSkills.map(s=>s.toLowerCase());
+  const userSkills = (user.skills||[]).map(s=>s.toLowerCase());
+  const matchedSkills = requiredSkills.filter(s=>userSkills.includes(s));
+  const skillScore = requiredSkills.length ? (matchedSkills.length/requiredSkills.length)*40 : 20;
+  score += skillScore;
+  if(matchedSkills.length>0) reasons.push(`${matchedSkills.length}/${requiredSkills.length} required skills matched`);
+  requiredSkills.forEach(s=>{ if(!userSkills.includes(s)) missingSkills.push(intern.requiredSkills.find(rs=>rs.toLowerCase()===s)); });
+
+  // CGPA match (15%)
+  if(user.cgpa >= intern.minCgpa) { score+=15; reasons.push(`CGPA ${user.cgpa} meets minimum ${intern.minCgpa}`); }
+  else { score+=5; }
+
+  // Department match (15%)
+  const deptMatch = user.department && intern.preferredDept &&
+    (user.department.toLowerCase().includes(intern.preferredDept.toLowerCase()) ||
+     intern.preferredDept.toLowerCase().includes(user.department.toLowerCase().split(' ')[0]));
+  if(deptMatch) { score+=15; reasons.push(`Department ${user.department} aligns with role`); }
+  else score+=5;
+
+  // Industry preference match (15%)
+  if(user.industry && intern.industry && user.industry.toLowerCase().includes(intern.industry.toLowerCase())) {
+    score+=15; reasons.push(`Preferred industry matches`);
+  } else score+=5;
+
+  // Location match (10%)
+  if(user.state && intern.state && user.state===intern.state) {
+    score+=10; reasons.push(`Located in preferred state ${user.state}`);
+  } else score+=3;
+
+  // Interest match (5%)
+  const userInterests = (user.interests||[]).map(s=>s.toLowerCase());
+  const interestMatch = userInterests.some(i=>intern.title.toLowerCase().includes(i)||intern.industry.toLowerCase().includes(i));
+  if(interestMatch) { score+=5; reasons.push(`Matches your interests`); }
+
+  score = Math.min(Math.round(score),99);
+  return {
+    score,
+    reason: reasons.slice(0,3).join('. ') + '.',
+    missingSkills: missingSkills.filter(Boolean)
+  };
+}
+
+function runAIEngine() {
+  if(!currentUser) return;
+  const cont = document.getElementById('aiRecommendations');
+  if(!cont) return;
+  cont.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:32px"><div style="font-size:2rem;margin-bottom:8px">🤖</div><p>AI is analyzing your profile...</p></div>';
+  setTimeout(()=>{
+    const scored = internships.map(intern=>({...intern, match:calculateMatch(intern,currentUser)}))
+      .filter(i=>i.match.score>=recMinMatch)
+      .sort((a,b)=>b.match.score-a.match.score)
+      .slice(0,20);
+    if(scored.length===0) { cont.innerHTML='<div class="card" style="grid-column:1/-1;text-align:center;padding:32px"><p class="text-muted">No matches found for current filter. Try a lower match threshold.</p></div>'; return; }
+    cont.innerHTML = scored.map(intern=>aiRecCardHTML(intern)).join('');
+    // update top match
+    if(scored[0]) document.getElementById('statMatch').textContent = scored[0].match.score+'%';
+  },800);
+}
+
+function filterRec(threshold, el) {
+  document.querySelectorAll('#recFilterRow .filter-chip').forEach(c=>c.classList.remove('active'));
+  if(el) el.classList.add('active');
+  recMinMatch = threshold==='all' ? 0 : parseInt(threshold)||0;
+  runAIEngine();
+}
+
+function aiRecCardHTML(intern) {
+  const match = intern.match;
+  const isSaved = currentUser && currentUser.saved.includes(intern.id);
+  const isApplied = currentUser && currentUser.applications.find(a=>a.id===intern.id);
+  const color = match.score>=90?'var(--success)':match.score>=70?'var(--primary)':match.score>=50?'var(--warning)':'var(--text-muted)';
+  return `
+  <div class="internship-card" onclick="openInternDetail(${intern.id})">
+    <div class="intern-card-top">
+      <div class="company-logo">${intern.logo}</div>
+      <div style="flex:1">
+        <div class="intern-title">${intern.title}</div>
+        <div class="intern-company">${intern.company}</div>
+      </div>
+      <div style="text-align:center;background:rgba(26,86,219,0.08);border-radius:10px;padding:8px 12px">
+        <div style="font-size:1.3rem;font-weight:900;color:${color}">${match.score}%</div>
+        <div style="font-size:0.7rem;color:var(--text-muted)">Match</div>
+      </div>
+    </div>
+    <div class="match-bar">
+      <div class="match-label"><span>AI Match Score</span><span style="color:${color}">${match.score}%</span></div>
+      <div class="progress"><div class="progress-fill" style="width:${match.score}%;background:${color}"></div></div>
+    </div>
+    <div class="alert alert-info mt-1" style="padding:8px 10px;font-size:0.8rem">
+      <span>💡</span><span>${match.reason}</span>
+    </div>
+    ${match.missingSkills.length ? `<div style="margin-top:8px;font-size:0.78rem;color:var(--danger)">📚 Missing: ${match.missingSkills.slice(0,2).join(', ')}</div>` : ''}
+    <div class="intern-meta mt-1">
+      <span class="intern-meta-item">📍 ${intern.location.split(',')[0]}</span>
+      <span class="intern-meta-item">💰 ${intern.stipendStr}</span>
+      <span class="intern-meta-item">🗓️ ${intern.duration}</span>
+    </div>
+    <div class="intern-actions" onclick="event.stopPropagation()">
+      <button class="btn btn-primary btn-sm" onclick="applyInternship(${intern.id})">${isApplied?'✓ Applied':'Apply'}</button>
+      <button class="btn btn-outline btn-sm" onclick="saveInternship(${intern.id},this)">${isSaved?'❤️':'🤍'}</button>
+    </div>
+  </div>`;
+}
+
+// =====================================================================
+// ======================== DASHBOARD ==================================
+// =====================================================================
+function initDashboard() {
+  if(!currentUser) return;
+  const initials = (currentUser.firstName.charAt(0)+(currentUser.lastName||'').charAt(0)).toUpperCase();
+  document.getElementById('sideAvatar').textContent = initials;
+  document.getElementById('sideName').textContent = `${currentUser.firstName} ${currentUser.lastName}`;
+  document.getElementById('sideEmail').textContent = currentUser.email;
+  document.getElementById('dashGreetName').textContent = currentUser.firstName;
+  document.getElementById('statApplied').textContent = currentUser.applications.length;
+  document.getElementById('statShortlisted').textContent = currentUser.applications.filter(a=>a.status==='Shortlisted').length;
+  document.getElementById('statSaved').textContent = currentUser.saved.length;
+  renderDashboardCharts();
+  renderDashRecentRec();
+  runAIEngine();
+  renderApplications();
+  renderSaved();
+  renderSkillGap();
+  renderResumeBuilder();
+  renderCourses();
+  renderProfileTab();
+  renderDashNotifications();
+  // skill match bars
+  renderSkillMatchBars();
+}
+
+function renderDashboardCharts() {
+  setTimeout(()=>{
+    const canvas = document.getElementById('appStatusChart');
+    if(!canvas) return;
+    canvas.width = canvas.parentElement.offsetWidth||300;
+    canvas.height = 180;
+    const ctx = canvas.getContext('2d');
+    const applied = currentUser.applications.length||3;
+    const shortlisted = Math.floor(applied*0.4)||1;
+    const rejected = Math.floor(applied*0.2)||0;
+    const pending = applied - shortlisted - rejected;
+    const data = [{label:'Applied',val:applied,color:'#1a56db'},{label:'Shortlisted',val:shortlisted,color:'#10b981'},{label:'Pending',val:pending,color:'#f59e0b'},{label:'Rejected',val:rejected,color:'#ef4444'}];
+    const cx=canvas.width/2, cy=canvas.height/2, r=65;
+    let startAngle=-Math.PI/2;
+    const total=data.reduce((s,d)=>s+d.val,0)||1;
+    data.forEach(d=>{
+      const slice=(d.val/total)*Math.PI*2;
+      ctx.beginPath(); ctx.moveTo(cx,cy);
+      ctx.arc(cx,cy,r,startAngle,startAngle+slice);
+      ctx.closePath(); ctx.fillStyle=d.color; ctx.fill();
+      startAngle+=slice;
+    });
+    // hole
+    ctx.beginPath(); ctx.arc(cx,cy,35,0,Math.PI*2);
+    ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--card')||'#fff';
+    ctx.fill();
+    // legend
+    ctx.font='11px sans-serif';
+    data.forEach((d,i)=>{
+      ctx.fillStyle=d.color; ctx.fillRect(8,8+i*18,12,12);
+      ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--text')||'#1e293b';
+      ctx.fillText(`${d.label}: ${d.val}`,24,18+i*18);
+    });
+  },200);
+}
+
+function renderSkillMatchBars() {
+  const cont = document.getElementById('skillMatchBars');
+  if(!cont) return;
+  const skillsToShow = (currentUser.skills||['Python','SQL','Communication']).slice(0,5);
+  const targetSkills = ['Python','Machine Learning','SQL','Communication','React.js','Data Analysis'];
+  cont.innerHTML = targetSkills.slice(0,5).map((skill,i)=>{
+    const have = currentUser.skills.some(s=>s.toLowerCase()===skill.toLowerCase());
+    const pct = have ? (75+Math.random()*25)|0 : (20+Math.random()*40)|0;
+    return `<div class="skill-progress">
+      <div class="skill-progress-top"><span>${skill}</span><span>${pct}%</span></div>
+      <div class="progress-track"><div class="progress-track-fill" style="width:${pct}%;background:${have?'var(--success)':'var(--warning)'}"></div></div>
+    </div>`;
+  }).join('');
+  // animate bars
+  setTimeout(()=>{
+    document.querySelectorAll('.progress-track-fill').forEach(el=>{
+      const w = el.style.width; el.style.width='0'; 
+      setTimeout(()=>el.style.width=w,100);
+    });
+  },100);
+}
+
+function renderDashRecentRec() {
+  if(!currentUser) return;
+  const cont = document.getElementById('dashRecentRec');
+  if(!cont) return;
+  const scored = internships.map(i=>({...i,match:calculateMatch(i,currentUser)})).sort((a,b)=>b.match.score-a.match.score).slice(0,3);
+  cont.innerHTML = scored.map(i=>`
+    <div class="card card-sm" style="cursor:pointer" onclick="openInternDetail(${i.id})">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <div class="company-logo" style="width:36px;height:36px;font-size:0.9rem">${i.logo}</div>
+        <div style="flex:1"><div style="font-weight:700;font-size:0.88rem">${i.title}</div><div style="font-size:0.78rem;color:var(--text-muted)">${i.company}</div></div>
+        <div style="font-size:1.1rem;font-weight:900;color:var(--primary)">${i.match.score}%</div>
+      </div>
+      <div class="progress"><div class="progress-fill" style="width:${i.match.score}%"></div></div>
+    </div>
+  `).join('');
+}
+
+function renderApplications() {
+  const cont = document.getElementById('applicationsList');
+  if(!cont) return;
+  if(!currentUser.applications.length) {
+    cont.innerHTML='<div class="card text-center" style="padding:48px"><div style="font-size:3rem;margin-bottom:12px">📋</div><h3>No Applications Yet</h3><p class="text-muted">Browse internships and apply to track them here</p><button class="btn btn-primary mt-2" onclick="showPage(\'internships\')">Browse Internships</button></div>';
+    return;
+  }
+  cont.innerHTML = currentUser.applications.map(app=>`
+    <div class="tracker-card mb-2">
+      <div class="flex items-center gap-2 mb-2" style="flex-wrap:wrap">
+        <div class="company-logo" style="width:44px;height:44px">${app.logo}</div>
+        <div style="flex:1"><h3 style="font-weight:700;font-size:1rem;margin-bottom:2px">${app.title}</h3><p style="font-size:0.85rem;color:var(--text-muted)">${app.company}</p></div>
+        <div class="tracker-status">
+          <span class="badge ${app.status==='Applied'?'badge-primary':app.status==='Shortlisted'?'badge-success':app.status==='Rejected'?'badge-danger':'badge-warning'}">${app.status}</span>
+        </div>
+      </div>
+      <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:12px">Applied on: ${app.appliedOn}</p>
+      <h4 style="font-size:0.88rem;font-weight:700;margin-bottom:10px">Application Timeline</h4>
+      <div class="timeline">
+        ${app.timeline.map(t=>`
+          <div class="timeline-item ${t.done?'done':t.date!=='Pending'?'':'pending'}">
+            <div style="font-size:0.88rem;font-weight:600">${t.step}</div>
+            <div style="font-size:0.78rem;color:var(--text-muted)">${t.date}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderSaved() {
+  const cont = document.getElementById('savedList');
+  if(!cont) return;
+  if(!currentUser.saved.length) {
+    cont.innerHTML='<div class="card text-center" style="padding:48px;grid-column:1/-1"><div style="font-size:3rem;margin-bottom:12px">❤️</div><h3>No Saved Internships</h3><p class="text-muted">Save internships you\'re interested in to find them here</p><button class="btn btn-primary mt-2" onclick="showPage(\'internships\')">Browse Internships</button></div>';
+    return;
+  }
+  const savedInterns = internships.filter(i=>currentUser.saved.includes(i.id));
+  cont.innerHTML = savedInterns.map(i=>internshipCardHTML(i)).join('');
+}
+
+function renderSkillGap() {
+  const cont = document.getElementById('skillGapContent');
+  if(!cont) return;
+  const userSkills = currentUser.skills||[];
+  const topInternships = internships.map(i=>({...i,match:calculateMatch(i,currentUser)})).sort((a,b)=>b.match.score-a.match.score).slice(0,10);
+  const allRequired = [...new Set(topInternships.flatMap(i=>i.requiredSkills))];
+  const hasSkills = allRequired.filter(s=>userSkills.some(us=>us.toLowerCase()===s.toLowerCase()));
+  const missingSkills = allRequired.filter(s=>!userSkills.some(us=>us.toLowerCase()===s.toLowerCase()));
+  
+  cont.innerHTML = `
+    <div class="grid-2 mb-3">
+      <div class="card card-sm text-center">
+        <div style="font-size:2rem;font-weight:900;color:var(--success)">${hasSkills.length}</div>
+        <div class="text-sm text-muted">Skills You Have</div>
+      </div>
+      <div class="card card-sm text-center">
+        <div style="font-size:2rem;font-weight:900;color:var(--danger)">${missingSkills.length}</div>
+        <div class="text-sm text-muted">Skills to Develop</div>
+      </div>
+    </div>
+    <div class="skill-gap-grid">
+      <div class="skill-gap-list">
+        <h3 style="font-weight:700;margin-bottom:12px;color:var(--success)">✅ Skills You Have</h3>
+        <div>
+          ${userSkills.map(s=>`<span class="skill-tag have">✓ ${s}</span>`).join('')}
+        </div>
+      </div>
+      <div class="skill-gap-list">
+        <h3 style="font-weight:700;margin-bottom:12px;color:var(--danger)">📚 Skills to Develop</h3>
+        <div>
+          ${missingSkills.slice(0,15).map(s=>`<span class="skill-tag missing">✗ ${s}</span>`).join('')}
+        </div>
+        <div class="mt-2">
+          <button class="btn btn-primary btn-sm" onclick="switchDashTab('courses',null)">View Courses to Bridge Gap →</button>
+        </div>
+      </div>
+    </div>
+    <div class="card mt-3">
+      <h3 style="font-weight:700;margin-bottom:16px">📊 Skill Proficiency Overview</h3>
+      ${[...userSkills.slice(0,8).map(s=>({skill:s,pct:(60+Math.random()*40)|0,have:true})),...missingSkills.slice(0,5).map(s=>({skill:s,pct:(10+Math.random()*35)|0,have:false}))].map(item=>`
+        <div class="skill-progress">
+          <div class="skill-progress-top"><span>${item.skill}</span><span style="color:${item.have?'var(--success)':'var(--danger)'}">${item.pct}%</span></div>
+          <div class="progress-track"><div class="progress-track-fill" style="width:${item.pct}%;background:${item.have?'var(--success)':'var(--danger)'}"></div></div>
+        </div>
+      `).join('')}
+    </div>`;
+  setTimeout(()=>{
+    cont.querySelectorAll('.progress-track-fill').forEach(el=>{
+      const w=el.style.width; el.style.width='0';
+      setTimeout(()=>el.style.width=w,100);
+    });
+  },200);
+}
+
+function renderResumeBuilder() {
+  const cont = document.getElementById('resumeContent');
+  if(!cont) return;
+  const u = currentUser;
+  const atsScore = calculateATSScore(u);
+  cont.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+      <div>
+        <div class="card mb-2">
+          <h3 style="font-weight:700;margin-bottom:16px">📝 Resume Details</h3>
+          <div class="form-group"><label class="form-label">Summary</label>
+            <textarea class="form-control" id="resSummary" rows="3" placeholder="Write a brief professional summary...">${u.bio||''}</textarea>
+          </div>
+          <div class="form-group"><label class="form-label">Experience</label>
+            <textarea class="form-control" id="resExp" rows="3" placeholder="Internships, part-time work, freelancing..."></textarea>
+          </div>
+          <div class="form-group"><label class="form-label">Projects</label>
+            <textarea class="form-control" id="resProj" rows="3" placeholder="Project Name | Description | Technologies used..."></textarea>
+          </div>
+          <div class="form-group"><label class="form-label">Achievements</label>
+            <textarea class="form-control" id="resAch" rows="2" placeholder="Awards, certifications, competitions..."></textarea>
+          </div>
+          <button class="btn btn-primary w-full" onclick="generateResume()">🔄 Generate Resume Preview</button>
+        </div>
+        <div class="card">
+          <h3 style="font-weight:700;margin-bottom:12px">📊 ATS Score & Analysis</h3>
+          <div style="display:flex;align-items:center;gap:20px;margin-bottom:16px">
+            <div style="position:relative;width:90px;height:90px">
+              <canvas id="atsCanvas" width="90" height="90"></canvas>
+              <div class="score-center" style="font-size:1.1rem">${atsScore}%</div>
+            </div>
+            <div>
+              <div style="font-size:1.4rem;font-weight:900;color:${atsScore>=70?'var(--success)':atsScore>=50?'var(--warning)':'var(--danger)'}">${atsScore>=70?'Good':'Needs Improvement'}</div>
+              <div class="text-sm text-muted">ATS Compatibility Score</div>
+            </div>
+          </div>
+          <div id="atsFeedback"></div>
+        </div>
+      </div>
+      <div>
+        <div class="resume-preview" id="resumePreview">
+          <h1>${u.firstName} ${u.lastName}</h1>
+          <div class="contact-info">${u.email} · ${u.phone} · ${u.state}<br>${u.education} – ${u.department} · CGPA: ${u.cgpa}</div>
+          <h3>Skills</h3>
+          <p>${(u.skills||[]).join(' · ')}</p>
+          <h3>Education</h3>
+          <p><strong>${u.education}</strong> – ${u.department}<br>CGPA: ${u.cgpa} | Joined: ${u.joined}</p>
+          ${u.bio?`<h3>About</h3><p>${u.bio}</p>`:''}
+          <h3>Technical Skills</h3>
+          <ul>${(u.skills||[]).map(s=>`<li>${s}</li>`).join('')}</ul>
+        </div>
+        <button class="btn btn-primary w-full mt-2" onclick="downloadResume()">📥 Download Resume (PDF)</button>
+      </div>
+    </div>`;
+  setTimeout(()=>drawATSRing('atsCanvas', atsScore), 200);
+  renderATSFeedback(atsScore);
+}
+
+function calculateATSScore(u) {
+  let score=0;
+  if(u.firstName&&u.lastName) score+=10;
+  if(u.email) score+=10;
+  if(u.phone) score+=5;
+  if(u.education) score+=10;
+  if(u.department) score+=10;
+  if((u.skills||[]).length>=5) score+=20;
+  else if((u.skills||[]).length>=2) score+=10;
+  if(u.cgpa>=7) score+=10;
+  if(u.bio&&u.bio.length>20) score+=10;
+  if((u.interests||[]).length>=2) score+=5;
+  if(u.state) score+=5;
+  if(u.gender&&u.dob) score+=5;
+  return Math.min(score,95);
+}
+
+function renderATSFeedback(score) {
+  const cont = document.getElementById('atsFeedback');
+  if(!cont) return;
+  const items = [
+    {label:'Contact Information',done:!!currentUser.email&&!!currentUser.phone},
+    {label:'Education Details',done:!!currentUser.education&&!!currentUser.department},
+    {label:'Skills Listed (5+)',done:(currentUser.skills||[]).length>=5},
+    {label:'Good CGPA (7+)',done:currentUser.cgpa>=7},
+    {label:'Bio/Summary Added',done:!!(currentUser.bio&&currentUser.bio.length>10)},
+    {label:'Interests Mentioned',done:(currentUser.interests||[]).length>=2}
+  ];
+  cont.innerHTML = items.map(item=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:0.85rem">
+      <span style="color:${item.done?'var(--success)':'var(--danger)'}">${item.done?'✅':'❌'}</span>
+      <span>${item.label}</span>
+    </div>
+  `).join('');
+}
+
+function drawATSRing(canvasId, pct) {
+  const canvas = document.getElementById(canvasId);
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const cx=45,cy=45,r=38;
+  ctx.clearRect(0,0,90,90);
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2);
+  ctx.strokeStyle='var(--bg2)'; ctx.lineWidth=8; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+(pct/100)*Math.PI*2);
+  ctx.strokeStyle=pct>=70?'#10b981':pct>=50?'#f59e0b':'#ef4444';
+  ctx.lineWidth=8; ctx.lineCap='round'; ctx.stroke();
+}
+
+function generateResume() {
+  const summary = document.getElementById('resSummary').value;
+  const exp = document.getElementById('resExp').value;
+  const proj = document.getElementById('resProj').value;
+  const ach = document.getElementById('resAch').value;
+  const u = currentUser;
+  document.getElementById('resumePreview').innerHTML = `
+    <h1>${u.firstName} ${u.lastName}</h1>
+    <div class="contact-info">${u.email} · ${u.phone} · ${u.state}<br>${u.education} – ${u.department} · CGPA: ${u.cgpa}</div>
+    ${summary?`<h3>Professional Summary</h3><p>${summary}</p>`:''}
+    <h3>Education</h3>
+    <p><strong>${u.education}</strong> – ${u.department}<br>CGPA: ${u.cgpa}</p>
+    <h3>Technical Skills</h3>
+    <ul>${(u.skills||[]).map(s=>`<li>${s}</li>`).join('')}</ul>
+    ${exp?`<h3>Experience</h3><p>${exp.replace(/\n/g,'<br>')}</p>`:''}
+    ${proj?`<h3>Projects</h3><p>${proj.replace(/\n/g,'<br>')}</p>`:''}
+    ${ach?`<h3>Achievements</h3><p>${ach.replace(/\n/g,'<br>')}</p>`:''}
+    <h3>Interests</h3>
+    <p>${(u.interests||[]).join(', ')}</p>
+  `;
+  showToast('Resume preview updated ✅','success');
+}
+
+function downloadResume() {
+  const content = document.getElementById('resumePreview').innerHTML;
+  const html = `<!DOCTYPE html><html><head><title>Resume - ${currentUser.firstName} ${currentUser.lastName}</title><style>body{font-family:'Times New Roman',serif;max-width:700px;margin:40px auto;padding:20px;color:#1e293b}h1{text-align:center;font-size:1.6rem;margin-bottom:4px}.contact-info{text-align:center;font-size:0.85rem;color:#555;margin-bottom:16px}h3{font-size:1rem;font-weight:700;border-bottom:2px solid #1a56db;padding-bottom:4px;margin:16px 0 8px;text-transform:uppercase}p,li{font-size:0.88rem;color:#333}ul{padding-left:20px}</style></head><body>${content}</body></html>`;
+  const blob = new Blob([html],{type:'text/html'});
+  const a = document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`Resume_${currentUser.firstName}_${currentUser.lastName}.html`;
+  a.click();
+  showToast('Resume downloaded!','success');
+}
+
+function renderCourses() {
+  const cont = document.getElementById('coursesContent');
+  if(!cont) return;
+  const userSkills = (currentUser.skills||[]).map(s=>s.toLowerCase());
+  // prioritize courses for missing skills
+  const scored = recommendedCourses.map(c=>({
+    ...c,
+    priority: c.skillsCovered.some(s=>!userSkills.includes(s.toLowerCase())) ? 2 : 1
+  })).sort((a,b)=>b.priority-a.priority);
+  
+  cont.innerHTML = `
+    <div class="filter-row mb-2">
+      ${courseCategories.slice(0,8).map(cat=>`<span class="filter-chip" onclick="filterCourses('${cat}',this)">${cat}</span>`).join('')}
+      <span class="filter-chip active" onclick="filterCourses('all',this)">All</span>
+    </div>
+    <div id="courseGrid">${scored.slice(0,12).map(c=>courseCardHTML(c)).join('')}</div>
+  `;
+}
+
+function filterCourses(cat,el) {
+  document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+  if(el) el.classList.add('active');
+  const filtered = cat==='all' ? recommendedCourses : recommendedCourses.filter(c=>c.category===cat);
+  document.getElementById('courseGrid').innerHTML = filtered.slice(0,12).map(c=>courseCardHTML(c)).join('');
+}
+
+function courseCardHTML(course) {
+  return `
+  <div class="course-card mb-2">
+    <div class="course-thumb">${course.emoji}</div>
+    <div class="course-info" style="flex:1">
+      <h4>${course.title}</h4>
+      <div style="font-size:0.8rem;color:var(--text-muted)">${course.platform} · ${course.level}</div>
+      <div class="course-meta">
+        <span class="badge badge-primary">${course.category}</span>
+        <span class="badge badge-info">⏱ ${course.duration}</span>
+        <span class="badge ${course.free?'badge-success':'badge-warning'}">${course.free?'Free':course.price}</span>
+        <span style="font-size:0.78rem;color:var(--text-muted)">⭐ ${course.rating} · ${course.enrolled} enrolled</span>
+      </div>
+    </div>
+    <div style="flex-shrink:0">
+      <button class="btn btn-primary btn-sm" onclick="showToast('Enrolled in ${course.title.substring(0,20)}...','success')">Enroll</button>
+    </div>
+  </div>`;
+}
+
+function renderProfileTab() {
+  const cont = document.getElementById('profileContent');
+  if(!cont||!currentUser) return;
+  const u = currentUser;
+  cont.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:24px">
+      <div class="card text-center">
+        <div class="sidebar-avatar" style="width:80px;height:80px;font-size:2rem;margin:0 auto 12px">${(u.firstName.charAt(0)+(u.lastName||'').charAt(0)).toUpperCase()}</div>
+        <h2 style="font-weight:900;margin-bottom:4px">${u.firstName} ${u.lastName}</h2>
+        <p class="text-muted text-sm">${u.department} · ${u.education}</p>
+        <div class="mt-2"><span class="badge badge-success">Active Student</span></div>
+        <hr style="border-color:var(--border);margin:16px 0">
+        <div style="text-align:left">
+          <div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:0.85rem;display:flex;gap:8px"><span class="text-muted">📧</span>${u.email}</div>
+          <div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:0.85rem;display:flex;gap:8px"><span class="text-muted">📞</span>${u.phone}</div>
+          <div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:0.85rem;display:flex;gap:8px"><span class="text-muted">📍</span>${u.state}</div>
+          <div style="padding:8px 0;font-size:0.85rem;display:flex;gap:8px"><span class="text-muted">📅</span>Joined: ${u.joined}</div>
+        </div>
+      </div>
+      <div>
+        <div class="card mb-2">
+          <h3 style="font-weight:700;margin-bottom:16px">Academic Details</h3>
+          <div class="grid-2">
+            <div><div class="text-sm text-muted">Education</div><div style="font-weight:700;margin-top:2px">${u.education}</div></div>
+            <div><div class="text-sm text-muted">Department</div><div style="font-weight:700;margin-top:2px">${u.department}</div></div>
+            <div><div class="text-sm text-muted">CGPA</div><div style="font-weight:700;margin-top:2px;color:var(--success)">${u.cgpa}/10</div></div>
+            <div><div class="text-sm text-muted">Preferred Industry</div><div style="font-weight:700;margin-top:2px">${u.industry||'Not set'}</div></div>
+          </div>
+        </div>
+        <div class="card mb-2">
+          <h3 style="font-weight:700;margin-bottom:12px">Skills</h3>
+          <div>${(u.skills||[]).map(s=>`<span class="skill-chip" style="margin:3px">${s}</span>`).join('')||'<p class="text-muted text-sm">No skills added yet</p>'}</div>
+        </div>
+        <div class="card">
+          <h3 style="font-weight:700;margin-bottom:12px">Interests</h3>
+          <div>${(u.interests||[]).map(s=>`<span class="badge badge-info" style="margin:3px">${s}</span>`).join('')||'<p class="text-muted text-sm">No interests added yet</p>'}</div>
+          ${u.bio?`<div class="mt-2"><h3 style="font-weight:700;margin-bottom:8px;font-size:0.9rem">Bio</h3><p class="text-muted text-sm">${u.bio}</p></div>`:''}
+        </div>
+      </div>
+    </div>`;
+}
+
+function openEditProfile() {
+  if(!currentUser) return;
+  const u = currentUser;
+  document.getElementById('epFirst').value = u.firstName;
+  document.getElementById('epLast').value = u.lastName;
+  document.getElementById('epPhone').value = u.phone;
+  document.getElementById('epCgpa').value = u.cgpa;
+  document.getElementById('epSkills').value = (u.skills||[]).join(', ');
+  document.getElementById('epInterests').value = (u.interests||[]).join(', ');
+  document.getElementById('epBio').value = u.bio||'';
+  openModal('editProfileModal');
+}
+
+function saveProfile(e) {
+  e.preventDefault();
+  currentUser.firstName = document.getElementById('epFirst').value;
+  currentUser.lastName = document.getElementById('epLast').value;
+  currentUser.phone = document.getElementById('epPhone').value;
+  currentUser.cgpa = parseFloat(document.getElementById('epCgpa').value)||currentUser.cgpa;
+  currentUser.education = document.getElementById('epEdu').value||currentUser.education;
+  currentUser.department = document.getElementById('epDept').value||currentUser.department;
+  currentUser.state = document.getElementById('epState').value||currentUser.state;
+  currentUser.industry = document.getElementById('epIndustry').value||currentUser.industry;
+  currentUser.skills = document.getElementById('epSkills').value.split(',').map(s=>s.trim()).filter(Boolean);
+  currentUser.interests = document.getElementById('epInterests').value.split(',').map(s=>s.trim()).filter(Boolean);
+  currentUser.bio = document.getElementById('epBio').value;
+  saveUserState();
+  persistUsers();
+  closeModal('editProfileModal');
+  renderProfileTab();
+  // update nav
+  document.getElementById('navAvatar').textContent = (currentUser.firstName.charAt(0)+(currentUser.lastName||'').charAt(0)).toUpperCase();
+  document.getElementById('navName').textContent = currentUser.firstName;
+  document.getElementById('sideAvatar').textContent = (currentUser.firstName.charAt(0)+(currentUser.lastName||'').charAt(0)).toUpperCase();
+  document.getElementById('sideName').textContent = `${currentUser.firstName} ${currentUser.lastName}`;
+  showToast('Profile updated successfully ✅','success');
+}
+
+function renderDashNotifications() {
+  const cont = document.getElementById('dashNotifList');
+  if(!cont||!currentUser) return;
+  const notifs = currentUser.notifications||sampleNotifications;
+  cont.innerHTML = notifs.map(n=>`
+    <div class="card card-sm mb-2 ${n.read?'':''}">
+      <div style="display:flex;align-items:flex-start;gap:12px">
+        <div style="font-size:1.5rem">${n.type==='match'?'🎯':n.type==='update'?'📋':n.type==='reminder'?'⏰':n.type==='course'?'🎓':'📢'}</div>
+        <div style="flex:1">
+          <div style="font-weight:700;margin-bottom:2px;display:flex;align-items:center;gap:8px">${n.title}${!n.read?'<span class="badge badge-primary" style="font-size:0.68rem">New</span>':''}</div>
+          <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:4px">${n.msg}</div>
+          <div style="font-size:0.75rem;color:var(--text-muted)">${n.time}</div>
+        </div>
+        <button class="btn btn-sm" style="background:var(--bg2);border:1px solid var(--border);font-size:0.75rem" onclick="markNotifRead(${n.id})">✓ Read</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function markNotifRead(id) {
+  if(!currentUser) return;
+  const notif = currentUser.notifications.find(n=>n.id===id);
+  if(notif) notif.read=true;
+  saveUserState();
+  persistUsers();
+  updateNotifCount();
+  renderDashNotifications();
+}
+
+function markAllRead() {
+  if(!currentUser) return;
+  currentUser.notifications.forEach(n=>n.read=true);
+  saveUserState();
+  persistUsers();
+  updateNotifCount();
+  renderNotifDropdown();
+}
+
+function updateNotifCount() {
+  if(!currentUser) return;
+  const count = (currentUser.notifications||[]).filter(n=>!n.read).length;
+  const badge = document.getElementById('notifCount');
+  if(badge) { badge.textContent=count; badge.style.display=count?'flex':'none'; }
+}
+
+function renderNotifDropdown() {
+  const list = document.getElementById('notifList');
+  if(!list||!currentUser) return;
+  const notifs = (currentUser.notifications||[]).slice(0,5);
+  list.innerHTML = notifs.map(n=>`
+    <div class="notif-item ${n.read?'':'unread'}" onclick="markNotifRead(${n.id})">
+      ${!n.read?'<div class="notif-dot"></div>':'<div style="width:8px"></div>'}
+      <div style="flex:1">
+        <div style="font-weight:600;font-size:0.88rem">${n.title}</div>
+        <div style="font-size:0.8rem;color:var(--text-muted)">${n.msg.substring(0,60)}...</div>
+        <div style="font-size:0.72rem;color:var(--text-muted)">${n.time}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleNotif() {
+  const dd = document.getElementById('notifDropdown');
+  dd.classList.toggle('open');
+  if(dd.classList.contains('open')) renderNotifDropdown();
+}
+
+document.addEventListener('click',(e)=>{
+  if(!e.target.closest('#notifBtn')&&!e.target.closest('#notifDropdown')) {
+    document.getElementById('notifDropdown').classList.remove('open');
+  }
+});
+
+// =====================================================================
+// ======================== CATEGORIES =================================
+// =====================================================================
+function renderCategories() {
+  const cont = document.getElementById('categoriesGrid');
+  if(!cont) return;
+  cont.innerHTML = internCategories.map(cat=>`
+    <div class="category-card anim" onclick="filterByCatAndGo('${cat.name}')">
+      <div class="cat-icon">${cat.icon}</div>
+      <h4>${cat.name}</h4>
+      <p>${cat.desc}</p>
+      <div class="mt-1"><span class="badge badge-primary">${cat.count} Internships</span></div>
+    </div>
+  `).join('');
+}
+
+// =====================================================================
+// ======================== COMPANIES ==================================
+// =====================================================================
+function initCompanies() {
+  filteredCompanies = [...companies];
+  companyPage=1;
+  renderCompanies();
+}
+
+function filterCompanies() {
+  const search = document.getElementById('companySearch')?.value.toLowerCase()||'';
+  const industry = document.getElementById('filterCompanyIndustry')?.value||'';
+  filteredCompanies = companies.filter(c=>{
+    const matchSearch = !search||c.name.toLowerCase().includes(search);
+    const matchInd = !industry||c.industry.toLowerCase().includes(industry.toLowerCase());
+    return matchSearch&&matchInd;
+  });
+  companyPage=1;
+  renderCompanies();
+}
+
+function renderCompanies() {
+  const grid = document.getElementById('companiesGrid');
+  if(!grid) return;
+  const start=(companyPage-1)*COMP_PER_PAGE, end=start+COMP_PER_PAGE;
+  grid.innerHTML = filteredCompanies.slice(start,end).map(c=>`
+    <div class="company-card">
+      <div class="company-logo-big">${c.logo}</div>
+      <h3 style="font-weight:700;font-size:0.95rem;margin-bottom:4px">${c.name}</h3>
+      <div class="badge badge-primary mb-1">${c.industry}</div>
+      <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:8px">📍 ${c.state} · 👥 ${c.size}</div>
+      <div style="font-size:0.85rem;margin-bottom:8px">⭐ ${c.rating} · 📋 ${c.internships} internships</div>
+      <button class="btn btn-primary btn-sm w-full" onclick="showCompanyInternships('${c.name}')">View Internships</button>
+    </div>
+  `).join('');
+  renderPagination('companyPagination',filteredCompanies.length,COMP_PER_PAGE,companyPage,(p)=>{companyPage=p;renderCompanies();window.scrollTo({top:200,behavior:'smooth'});});
+}
+
+function showCompanyInternships(name) {
+  currentInternFilter='';
+  document.getElementById('internSearch') && (document.getElementById('internSearch').value=name);
+  filteredInternships=internships.filter(i=>i.company===name);
+  showPage('internships');
+  setTimeout(()=>renderInternships(),100);
+}
+
+// =====================================================================
+// ======================== FAQ ========================================
+// =====================================================================
+function renderFAQ() {
+  ['faqList','faqList2'].forEach(id=>{
+    const cont = document.getElementById(id);
+    if(!cont) return;
+    cont.innerHTML = faqData.map((f,i)=>`
+      <div class="faq-item" id="faq-${id}-${i}">
+        <div class="faq-q" onclick="toggleFAQ('faq-${id}-${i}')">
+          <span>${f.q}</span>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="faq-a">${f.a}</div>
+      </div>
+    `).join('');
+  });
+}
+
+function toggleFAQ(id) {
+  const item = document.getElementById(id);
+  item.classList.toggle('open');
+}
+
+// =====================================================================
+// ======================== CONTACT ====================================
+// =====================================================================
+function handleContact(e) {
+  e.preventDefault();
+  showAlert('contactAlert','Your message has been sent successfully! We\'ll respond within 2 business days.','success');
+  e.target.reset();
+}
+
+// =====================================================================
+// ======================== DASHBOARD TABS =============================
+// =====================================================================
+function switchDashTab(name, el) {
+  document.querySelectorAll('.dash-tab').forEach(t=>t.classList.add('hidden'));
+  const tab = document.getElementById('dash-'+name);
+  if(tab) tab.classList.remove('hidden');
+  if(el) {
+    document.querySelectorAll('.sidebar-nav a').forEach(a=>a.classList.remove('active'));
+    el.classList.add('active');
+  }
+  if(name==='recommendations') runAIEngine();
+  if(name==='applied') renderApplications();
+  if(name==='saved') renderSaved();
+  if(name==='skillgap') renderSkillGap();
+  if(name==='resume') renderResumeBuilder();
+  if(name==='courses') renderCourses();
+  if(name==='profile') renderProfileTab();
+  if(name==='notifications') renderDashNotifications();
+}
+
+// =====================================================================
+// ======================== PAGINATION =================================
+// =====================================================================
+function renderPagination(containerId, total, perPage, current, onPageChange) {
+  const cont = document.getElementById(containerId);
+  if(!cont) return;
+  const totalPages = Math.ceil(total/perPage);
+  if(totalPages<=1) { cont.innerHTML=''; return; }
+  let btns = '';
+  if(current>1) btns+=`<button class="page-btn" onclick="(${onPageChange.toString()})(${current-1})">‹</button>`;
+  for(let i=1;i<=totalPages;i++) {
+    if(i===1||i===totalPages||Math.abs(i-current)<=2)
+      btns+=`<button class="page-btn ${i===current?'active':''}" onclick="(${onPageChange.toString()})(${i})">${i}</button>`;
+    else if(Math.abs(i-current)===3) btns+='<span style="padding:8px">...</span>';
+  }
+  if(current<totalPages) btns+=`<button class="page-btn" onclick="(${onPageChange.toString()})(${current+1})">›</button>`;
+  cont.innerHTML=btns;
+}
+
+// =====================================================================
+// ======================== MODAL UTILS ================================
+// =====================================================================
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  document.body.style.overflow='';
+}
+document.querySelectorAll('.modal-overlay').forEach(overlay=>{
+  overlay.addEventListener('click',e=>{ if(e.target===overlay) closeModal(overlay.id); });
+});
+
+// =====================================================================
+// ======================== UI UTILITIES ===============================
+// =====================================================================
+function toggleDark() {
+  document.body.classList.toggle('dark');
+  localStorage.setItem('pmis_dark', document.body.classList.contains('dark')?'1':'0');
+}
+if(localStorage.getItem('pmis_dark')==='1') document.body.classList.add('dark');
+
+function toggleNav() {
+  document.getElementById('navLinks').classList.toggle('open');
+}
+function closeNavMobile() {
+  document.getElementById('navLinks').classList.remove('open');
+}
+
+function showToast(msg, type='info') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  const icons = {success:'✅',error:'❌',warning:'⚠️',info:'ℹ️'};
+  toast.innerHTML = `<span>${icons[type]||'ℹ️'}</span><span>${msg}</span>`;
+  container.appendChild(toast);
+  setTimeout(()=>{ toast.style.animation='slideOut 0.3s ease forwards'; setTimeout(()=>toast.remove(),300); }, 3500);
+}
+
+function showAlert(id, msg, type='info') {
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.innerHTML = `<div class="alert alert-${type}" style="margin-bottom:0">${msg}</div>`;
+  setTimeout(()=>el.innerHTML='', 5000);
+}
+
+function setRating(n) {
+  feedbackRating=n;
+  document.querySelectorAll('#starRating .star').forEach((s,i)=>{
+    s.style.opacity = i<n?'1':'0.3';
+  });
+}
+
+function submitFeedback() {
+  const text = document.getElementById('fbText').value;
+  if(!text) { showToast('Please write your feedback','warning'); return; }
+  closeModal('feedbackModal');
+  showToast('Thank you for your feedback! ⭐','success');
+}
+
+// =====================================================================
+// ======================== INIT =======================================
+// =====================================================================
+document.addEventListener('DOMContentLoaded',()=>{
+  loadState();
+  initHome();
+  renderFAQ();
+});
+</script>
+</body>
+</html>
+HTMLEOF
+echo "File created: $(wc -l < /mnt/user-data/outputs/index.html) lines, $(wc -c < /mnt/user-data/outputs/index.html) bytes"
+Output
+
+Command argument is 156_379 bytes, exceeding the 100_000-byte per-argument limit. For large content, pipe via stdin or use a file-write API instead of embedding the content inline in the command. Argument preview: 'cat > /mnt/user-data/outputs/index.html << \'HTMLEOF\'\n<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" c
